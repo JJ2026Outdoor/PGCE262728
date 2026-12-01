@@ -140,6 +140,20 @@
   .res-old .res{opacity:.75}
   .cal-ev.hw{background:var(--teal)}
 
+  /* hidden paste box (?add) */
+  .addbox{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(31,35,64,.06);border:3px dashed var(--teal)}
+  .addbox[hidden]{display:none}
+  .addbox .row{display:flex;gap:8px;flex-wrap:wrap}
+  .addbox input,.addbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
+  .addbox #add-url{flex:1 1 100%}
+  .addbox #add-title{flex:2 1 240px}
+  .addbox #add-note{flex:3 1 260px}
+  .addbox #add-more{margin-top:8px}
+  .addbox #add-more[hidden]{display:none}
+  .addbox button{font:inherit;font-weight:900;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+  .addbox button:disabled{opacity:.5;cursor:default}
+  .addbox .msg{font-weight:700;color:var(--muted);font-size:14px;margin-top:6px}
+
   .suggest{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,#fff4d6,#ffe6ea);border-radius:18px;padding:14px 18px;margin-bottom:14px;box-shadow:0 3px 12px rgba(31,35,64,.06);transition:transform .1s}
   .suggest:hover{transform:translateY(-2px)}
   .suggest[hidden]{display:none}
@@ -184,6 +198,21 @@
 <main>
   <section id="deadlines" style="--c:var(--coral)">
     <h2><span class="dot" style="background:var(--teal)"></span>Homework &amp; resources</h2>
+    <form class="addbox" id="addbox" hidden autocomplete="off">
+      <div class="row"><input id="add-url" type="url" placeholder="📋 Paste a link here…" required></div>
+      <div id="add-more" hidden>
+        <div class="row">
+          <input id="add-title" placeholder="Title" required>
+          <select id="add-type"><option value="video">🎬 Video</option><option value="article">📰 Article</option><option value="reading">📖 Reading</option><option value="podcast">🎧 Podcast</option><option value="task">✏️ Task</option><option value="website">🌐 Website</option></select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="add-note" placeholder="Note (optional)">
+          <input id="add-due" type="date" title="Due date (optional)">
+          <button id="add-go">Add</button>
+        </div>
+      </div>
+      <div class="msg" id="add-msg"></div>
+    </form>
     <div class="res-grid" id="res-now"></div>
     <details class="res-old" id="res-old-wrap" hidden>
       <summary>Earlier resources (<span id="res-old-count"></span>)</summary>
@@ -402,12 +431,91 @@ function showTab(id){
 $("#nav").onclick = e => { const b=e.target.closest("button"); if(b) showTab(b.dataset.tab); };
 showTab((location.hash||"#deadlines").slice(1).replace(/[^a-z]/g,"") || "deadlines");
 
+// ---------- resources saved via the Google Sheet
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for (let i=0;i<text.length;i++){ const c=text[i];
+    if (q){ if (c==='"'){ if (text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ row.push(f); f=""; }
+    else if (c==='\n'||c==='\r'){ if (c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c; }
+  if (f||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  return ""; };
+function sheetRows(csv){
+  const rows = parseCSV(csv); if (rows.length<2) return [];
+  const h = rows[0].map(x=>x.trim().toLowerCase());
+  const col = n => h.indexOf(n);
+  return rows.slice(1).filter(r=>r[col("url")]).map(r => ({
+    set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
+    type: (r[col("type")]||"").toLowerCase(), note: r[col("note")]||"", due: ukDate(r[col("due date")]) }));
+}
+const PENDING = "pgce-pending";
+const getPending = () => { try { return JSON.parse(localStorage.getItem(PENDING)||"[]"); } catch(e){ return []; } };
+const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a)); } catch(e){} };
+
+let DATA = null;
+function mergeAndRender(base, sheet){
+  const known = new Set([...(base.resources||[]), ...sheet].map(r=>r.url));
+  const pending = getPending().filter(p => !known.has(p.url) && Date.now()-p.at < 2*DAY);   // drop once the sheet has caught up
+  setPending(pending);
+  DATA = {...base, resources:[...(base.resources||[]), ...sheet, ...pending]};
+  render(DATA);
+}
+
+// ---------- hidden paste box: open the site with ?add on the end
+function setupAddBox(d){
+  const f = d.addForm || {}, F = f.fields || {};
+  if (!/[?&]add\b/.test(location.search) || !/^https:\/\//.test(f.action||"")) return;
+  const box=$("#addbox"), url=$("#add-url"), title=$("#add-title"), type=$("#add-type"), msg=$("#add-msg");
+  box.hidden = false;
+  const guessType = u => /youtu\.?be|vimeo|ted\.com/.test(u) ? "video" : /spotify|podcast|bbc\.co\.uk\/sounds/.test(u) ? "podcast" : /\.pdf($|\?)/.test(u) ? "reading" : "article";
+  url.addEventListener("input", async () => {
+    const u = url.value.trim(); if (!/^https?:\/\//.test(u)) return;
+    $("#add-more").hidden = false; type.value = guessType(u);
+    if (!title.value) { title.value = new URL(u).hostname.replace(/^www\./,"");
+      try { const j = await fetch("https://noembed.com/embed?url="+encodeURIComponent(u)).then(r=>r.json());   // YouTube/Vimeo etc. titles
+        if (j.title) title.value = j.title; } catch(e){} }
+    title.focus(); title.select();
+  });
+  box.addEventListener("submit", async e => {
+    e.preventDefault();
+    const item = { url:url.value.trim(), title:title.value.trim(), type:type.value, note:$("#add-note").value.trim(),
+                   due:$("#add-due").value, set:new Date().toISOString().slice(0,10), at:Date.now() };
+    const body = new URLSearchParams();
+    body.append(F.url,item.url); body.append(F.title,item.title); body.append(F.type,item.type);
+    body.append(F.note,item.note); body.append(F.due,item.due);
+    $("#add-go").disabled = true; msg.textContent = "Saving…";
+    try {
+      await fetch(f.action, {method:"POST", mode:"no-cors", body});
+      setPending([...getPending(), item]);
+      DATA.resources = [...DATA.resources, item]; render(DATA);
+      box.reset(); $("#add-more").hidden = true;
+      msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
+    } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
+    $("#add-go").disabled = false;
+  });
+}
+
 // ---------- load data
 fetch("data.json?v=" + Date.now())
   .then(r => r.text())
-  .then(t => { try { render(JSON.parse(t)); }
+  .then(async t => {
+    let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
-      `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); } })
+      `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
+    let sheet = [];
+    if (/^https:\/\//.test(d.resourcesCsv||"")) {
+      try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
+    }
+    mergeAndRender(d, sheet);
+    setupAddBox(d);
+  })
   .catch(e => document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="err">⚠️ Couldn't load data.json</div>`));
 </script>
 </body>

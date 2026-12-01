@@ -3,79 +3,350 @@
   "subtitle": "Homework · Deadlines · Reading · References",
   "updated": "2026-12-01",
   "suggestUrl": "https://docs.google.com/forms/d/e/1FAIpQLSezi8xlz3kfEPC8UdMrj2vTeWM3iP_7uBExM8BBGVFNQgfKkw/viewform",
-
+  "resourcesCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSh-XbRy6gemgeDxkOJXA4bjysDxJmaAJqT5-pHCheDqS97LuZy6cN3ubJf2BIsFe-gsYXlnby-9Ld2/pub?output=csv",
+  "addForm": {
+    "action": "https://docs.google.com/forms/d/e/1FAIpQLSciWuEvimnsyIcClZt1CCSS52_ze9jYWWahq7yg2u0PBzbEoA/formResponse",
+    "fields": {
+      "url": "entry.1309409811",
+      "title": "entry.638339181",
+      "type": "entry.1548129584",
+      "note": "entry.1119734854",
+      "due": "entry.442568913"
+    }
+  },
   "deadlines": [
-    { "module": "", "title": "Practical Teaching Assessment 1", "short": "PTA 1 · Micro teach", "task": "Micro teach reflection", "words": "1,500 words", "weight": "", "due": "2026-12-15", "status": "Not started" },
-    { "module": "", "title": "Practical Teaching Assessment 2", "short": "PTA 2", "task": "", "words": "2,000 words", "weight": "", "due": "2026-12-15", "status": "Not started" },
-    { "module": "", "title": "Critical review of digital pedagogy", "short": "Digital pedagogy review", "task": "Critical review", "words": "", "weight": "", "due": "2027-02-02", "status": "Not started" }
+    {
+      "module": "",
+      "title": "Practical Teaching Assessment 1",
+      "short": "PTA 1 · Micro teach",
+      "task": "Micro teach reflection",
+      "words": "1,500 words",
+      "weight": "",
+      "due": "2026-12-15",
+      "status": "Not started"
+    },
+    {
+      "module": "",
+      "title": "Practical Teaching Assessment 2",
+      "short": "PTA 2",
+      "task": "",
+      "words": "2,000 words",
+      "weight": "",
+      "due": "2026-12-15",
+      "status": "Not started"
+    },
+    {
+      "module": "",
+      "title": "Critical review of digital pedagogy",
+      "short": "Digital pedagogy review",
+      "task": "Critical review",
+      "words": "",
+      "weight": "",
+      "due": "2027-02-02",
+      "status": "Not started"
+    }
   ],
-
-
   "resources": [],
-
   "reading": [
-    { "title": "Petty (2014) *Teaching today*", "why": "Whole-course backbone", "status": "Not got" },
-    { "title": "Gravells (2017) *Principles and practices of teaching and training*", "why": "FE / PCET specific", "status": "Not got" },
-    { "title": "Brookfield (2017) *Becoming a critically reflective teacher*", "why": "Every reflective assignment", "status": "Not got" },
-    { "title": "Rogers (2015) *Classroom behaviour*", "why": "Behaviour, SEBD context", "status": "Not got" },
-    { "title": "Beames et al. (2023) *Outdoor learning across the curriculum*", "why": "Theory linked to outdoor practice", "status": "Not got" },
-    { "title": "Welsh Government (2021) *ALN Code for Wales*", "why": "Statutory ALN context — free PDF", "status": "Not got" }
+    {
+      "title": "Petty (2014) *Teaching today*",
+      "why": "Whole-course backbone",
+      "status": "Not got"
+    },
+    {
+      "title": "Gravells (2017) *Principles and practices of teaching and training*",
+      "why": "FE / PCET specific",
+      "status": "Not got"
+    },
+    {
+      "title": "Brookfield (2017) *Becoming a critically reflective teacher*",
+      "why": "Every reflective assignment",
+      "status": "Not got"
+    },
+    {
+      "title": "Rogers (2015) *Classroom behaviour*",
+      "why": "Behaviour, SEBD context",
+      "status": "Not got"
+    },
+    {
+      "title": "Beames et al. (2023) *Outdoor learning across the curriculum*",
+      "why": "Theory linked to outdoor practice",
+      "status": "Not got"
+    },
+    {
+      "title": "Welsh Government (2021) *ALN Code for Wales*",
+      "why": "Statutory ALN context — free PDF",
+      "status": "Not got"
+    }
   ],
-
   "references": [
-    { "theme": "Core theory", "checked": true,  "ref": "Petty, G. (2014) *Teaching today: a practical guide*. 5th edn. Oxford: Oxford University Press.", "note": "Methods, differentiation, assessment, inclusion" },
-    { "theme": "Core theory", "checked": true,  "ref": "Gravells, A. (2017) *Principles and practices of teaching and training: a guide for teachers and trainers in the FE and skills sector*. London: Learning Matters.", "note": "FE planning, assessment, quality assurance" },
-    { "theme": "Core theory", "checked": false, "ref": "Kolb, D.A. (1984) *Experiential learning: experience as the source of learning and development*. Englewood Cliffs, NJ: Prentice Hall.", "note": "Experiential learning cycle — 2nd edn 2015 also exists" },
-    { "theme": "Core theory", "checked": false, "ref": "Schön, D.A. (1983) *The reflective practitioner: how professionals think in action*. New York: Basic Books.", "note": "Reflection-in-action / on-action" },
-    { "theme": "Core theory", "checked": false, "ref": "Gibbs, G. (1988) *Learning by doing: a guide to teaching and learning methods*. Oxford: Further Education Unit, Oxford Polytechnic.", "note": "Reflective cycle" },
-    { "theme": "Core theory", "checked": true,  "ref": "Brookfield, S.D. (2017) *Becoming a critically reflective teacher*. 2nd edn. San Francisco, CA: Jossey-Bass.", "note": "Four lenses of critical reflection" },
-    { "theme": "Core theory", "checked": false, "ref": "Dewey, J. (1938) *Experience and education*. New York: Macmillan.", "note": "Experience and education — many reprints" },
-    { "theme": "Core theory", "checked": false, "ref": "Vygotsky, L.S. (1978) *Mind in society: the development of higher psychological processes*. Cambridge, MA: Harvard University Press.", "note": "ZPD, scaffolding" },
-    { "theme": "Core theory", "checked": false, "ref": "Bandura, A. (1977) *Social learning theory*. Englewood Cliffs, NJ: Prentice Hall.", "note": "Modelling, self-efficacy" },
-    { "theme": "Core theory", "checked": false, "ref": "Maslow, A.H. (1943) 'A theory of human motivation', *Psychological Review*, 50(4), pp. 370–396.", "note": "Hierarchy of needs" },
-    { "theme": "Core theory", "checked": false, "ref": "Dweck, C.S. (2006) *Mindset: the new psychology of success*. New York: Random House.", "note": "Growth mindset" },
-    { "theme": "Core theory", "checked": false, "ref": "Knowles, M.S., Holton, E.F. and Swanson, R.A. (2015) *The adult learner*. 8th edn. Abingdon: Routledge.", "note": "Andragogy — newer edition may exist" },
-    { "theme": "Core theory", "checked": false, "ref": "Black, P. and Wiliam, D. (1998) 'Inside the black box: raising standards through classroom assessment', *Phi Delta Kappan*, 80(2), pp. 139–148.", "note": "Formative assessment" },
-    { "theme": "Core theory", "checked": false, "ref": "Anderson, L.W. and Krathwohl, D.R. (eds.) (2001) *A taxonomy for learning, teaching, and assessing: a revision of Bloom's taxonomy of educational objectives*. New York: Longman.", "note": "Revised Bloom's" },
-    { "theme": "Core theory", "checked": false, "ref": "Biggs, J. and Tang, C. (2011) *Teaching for quality learning at university*. 4th edn. Maidenhead: Open University Press.", "note": "Constructive alignment — newer edition exists" },
-    { "theme": "Core theory", "checked": false, "ref": "Coffield, F., Moseley, D., Hall, E. and Ecclestone, K. (2004) *Learning styles and pedagogy in post-16 learning: a systematic and critical review*. London: Learning and Skills Research Centre.", "note": "Critique of learning styles" },
-
-    { "theme": "SEN / SEBD", "checked": true,  "ref": "Rogers, B. (2015) *Classroom behaviour: a practical guide to effective teaching, behaviour management and colleague support*. 4th edn. London: SAGE.", "note": "Establishment phase, language of correction" },
-    { "theme": "SEN / SEBD", "checked": true,  "ref": "Dix, P. (2017) *When the adults change, everything changes: seismic shifts in school behaviour*. Carmarthen: Independent Thinking Press.", "note": "Consistent adult behaviour, relational approach" },
-    { "theme": "SEN / SEBD", "checked": false, "ref": "Greene, R.W. (2008) *Lost at school*. New York: Scribner.", "note": "Collaborative & Proactive Solutions" },
-    { "theme": "SEN / SEBD", "checked": false, "ref": "Bombèr, L.M. (2007) *Inside I'm hurting: practical strategies for supporting children with attachment difficulties in schools*. London: Worth Publishing.", "note": "Attachment, key adult" },
-    { "theme": "SEN / SEBD", "checked": false, "ref": "Geddes, H. (2006) *Attachment in the classroom*. London: Worth Publishing.", "note": "Learning triangle" },
-    { "theme": "SEN / SEBD", "checked": true,  "ref": "Bellis, M.A., Ashton, K., Hughes, K., Ford, K., Bishop, J. and Paranjothy, S. (2015) *Adverse childhood experiences and their impact on health-harming behaviours in the Welsh adult population*. Cardiff: Public Health Wales NHS Trust.", "note": "Welsh ACE data" },
-
-    { "theme": "Outdoor learning", "checked": true,  "ref": "Beames, S., Higgins, P. and Nicol, R. (2012) *Learning outside the classroom: theory and guidelines for practice*. New York: Routledge.", "note": "Curriculum-linked outdoor learning" },
-    { "theme": "Outdoor learning", "checked": true,  "ref": "Beames, S., Higgins, P., Nicol, R. and Smith, H. (2023) *Outdoor learning across the curriculum: theory and guidelines for practice*. 2nd edn. London: Routledge.", "note": "Inclusive design, evidencing learning, risk" },
-    { "theme": "Outdoor learning", "checked": true,  "ref": "Hattie, J., Marsh, H.W., Neill, J.T. and Richards, G.E. (1997) 'Adventure education and Outward Bound: out-of-class experiences that make a lasting difference', *Review of Educational Research*, 67(1), pp. 43–87.", "note": "Meta-analysis — gains continued after programmes" },
-    { "theme": "Outdoor learning", "checked": true,  "ref": "Priest, S. and Gass, M.A. (2018) *Effective leadership in adventure programming*. 3rd edn. Champaign, IL: Human Kinetics.", "note": "Adventure experience paradigm, facilitation" },
-    { "theme": "Outdoor learning", "checked": false, "ref": "Rickinson, M., Dillon, J., Teamey, K., Morris, M., Choi, M.Y., Sanders, D. and Benefield, P. (2004) *A review of research on outdoor learning*. Shrewsbury: Field Studies Council.", "note": "UK evidence review" },
-    { "theme": "Outdoor learning", "checked": false, "ref": "Waite, S. (ed.) (2017) *Children learning outside the classroom: from birth to eleven*. 2nd edn. London: SAGE.", "note": "Primary-age outdoor learning" },
-    { "theme": "Outdoor learning", "checked": false, "ref": "Mortlock, C. (1984) *The adventure alternative*. Milnthorpe: Cicerone.", "note": "UK adventure education classic" },
-    { "theme": "Outdoor learning", "checked": false, "ref": "Luckner, J.L. and Nadler, R.S. (1997) *Processing the experience: strategies to enhance and generalize learning*. 2nd edn. Dubuque, IA: Kendall/Hunt.", "note": "Reviewing and transfer" },
-
-    { "theme": "Wales policy", "checked": true,  "ref": "Welsh Government (2017) *Professional standards for further education teachers and work-based learning practitioners in Wales*. Cardiff: Welsh Government.", "note": "Original 2017 standards" },
-    { "theme": "Wales policy", "checked": false, "ref": "Education Workforce Council (2023) *Professional learning and development framework for the post-16 workforce in Wales*.", "note": "Updated standards, July 2023 — confirm exact title/URL" },
-    { "theme": "Wales policy", "checked": true,  "ref": "*Additional Learning Needs and Education Tribunal (Wales) Act 2018*.", "note": "ALN legislation" },
-    { "theme": "Wales policy", "checked": true,  "ref": "Welsh Government (2021) *The Additional Learning Needs Code for Wales 2021*. Cardiff: Welsh Government.", "note": "In force 1 Sept 2021" },
-    { "theme": "Wales policy", "checked": false, "ref": "Donaldson, G. (2015) *Successful futures: independent review of curriculum and assessment arrangements in Wales*. Cardiff: Welsh Government.", "note": "Origin of Curriculum for Wales" }
+    {
+      "theme": "Core theory",
+      "checked": true,
+      "ref": "Petty, G. (2014) *Teaching today: a practical guide*. 5th edn. Oxford: Oxford University Press.",
+      "note": "Methods, differentiation, assessment, inclusion"
+    },
+    {
+      "theme": "Core theory",
+      "checked": true,
+      "ref": "Gravells, A. (2017) *Principles and practices of teaching and training: a guide for teachers and trainers in the FE and skills sector*. London: Learning Matters.",
+      "note": "FE planning, assessment, quality assurance"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Kolb, D.A. (1984) *Experiential learning: experience as the source of learning and development*. Englewood Cliffs, NJ: Prentice Hall.",
+      "note": "Experiential learning cycle — 2nd edn 2015 also exists"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Schön, D.A. (1983) *The reflective practitioner: how professionals think in action*. New York: Basic Books.",
+      "note": "Reflection-in-action / on-action"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Gibbs, G. (1988) *Learning by doing: a guide to teaching and learning methods*. Oxford: Further Education Unit, Oxford Polytechnic.",
+      "note": "Reflective cycle"
+    },
+    {
+      "theme": "Core theory",
+      "checked": true,
+      "ref": "Brookfield, S.D. (2017) *Becoming a critically reflective teacher*. 2nd edn. San Francisco, CA: Jossey-Bass.",
+      "note": "Four lenses of critical reflection"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Dewey, J. (1938) *Experience and education*. New York: Macmillan.",
+      "note": "Experience and education — many reprints"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Vygotsky, L.S. (1978) *Mind in society: the development of higher psychological processes*. Cambridge, MA: Harvard University Press.",
+      "note": "ZPD, scaffolding"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Bandura, A. (1977) *Social learning theory*. Englewood Cliffs, NJ: Prentice Hall.",
+      "note": "Modelling, self-efficacy"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Maslow, A.H. (1943) 'A theory of human motivation', *Psychological Review*, 50(4), pp. 370–396.",
+      "note": "Hierarchy of needs"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Dweck, C.S. (2006) *Mindset: the new psychology of success*. New York: Random House.",
+      "note": "Growth mindset"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Knowles, M.S., Holton, E.F. and Swanson, R.A. (2015) *The adult learner*. 8th edn. Abingdon: Routledge.",
+      "note": "Andragogy — newer edition may exist"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Black, P. and Wiliam, D. (1998) 'Inside the black box: raising standards through classroom assessment', *Phi Delta Kappan*, 80(2), pp. 139–148.",
+      "note": "Formative assessment"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Anderson, L.W. and Krathwohl, D.R. (eds.) (2001) *A taxonomy for learning, teaching, and assessing: a revision of Bloom's taxonomy of educational objectives*. New York: Longman.",
+      "note": "Revised Bloom's"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Biggs, J. and Tang, C. (2011) *Teaching for quality learning at university*. 4th edn. Maidenhead: Open University Press.",
+      "note": "Constructive alignment — newer edition exists"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Coffield, F., Moseley, D., Hall, E. and Ecclestone, K. (2004) *Learning styles and pedagogy in post-16 learning: a systematic and critical review*. London: Learning and Skills Research Centre.",
+      "note": "Critique of learning styles"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": true,
+      "ref": "Rogers, B. (2015) *Classroom behaviour: a practical guide to effective teaching, behaviour management and colleague support*. 4th edn. London: SAGE.",
+      "note": "Establishment phase, language of correction"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": true,
+      "ref": "Dix, P. (2017) *When the adults change, everything changes: seismic shifts in school behaviour*. Carmarthen: Independent Thinking Press.",
+      "note": "Consistent adult behaviour, relational approach"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": false,
+      "ref": "Greene, R.W. (2008) *Lost at school*. New York: Scribner.",
+      "note": "Collaborative & Proactive Solutions"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": false,
+      "ref": "Bombèr, L.M. (2007) *Inside I'm hurting: practical strategies for supporting children with attachment difficulties in schools*. London: Worth Publishing.",
+      "note": "Attachment, key adult"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": false,
+      "ref": "Geddes, H. (2006) *Attachment in the classroom*. London: Worth Publishing.",
+      "note": "Learning triangle"
+    },
+    {
+      "theme": "SEN / SEBD",
+      "checked": true,
+      "ref": "Bellis, M.A., Ashton, K., Hughes, K., Ford, K., Bishop, J. and Paranjothy, S. (2015) *Adverse childhood experiences and their impact on health-harming behaviours in the Welsh adult population*. Cardiff: Public Health Wales NHS Trust.",
+      "note": "Welsh ACE data"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": true,
+      "ref": "Beames, S., Higgins, P. and Nicol, R. (2012) *Learning outside the classroom: theory and guidelines for practice*. New York: Routledge.",
+      "note": "Curriculum-linked outdoor learning"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": true,
+      "ref": "Beames, S., Higgins, P., Nicol, R. and Smith, H. (2023) *Outdoor learning across the curriculum: theory and guidelines for practice*. 2nd edn. London: Routledge.",
+      "note": "Inclusive design, evidencing learning, risk"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": true,
+      "ref": "Hattie, J., Marsh, H.W., Neill, J.T. and Richards, G.E. (1997) 'Adventure education and Outward Bound: out-of-class experiences that make a lasting difference', *Review of Educational Research*, 67(1), pp. 43–87.",
+      "note": "Meta-analysis — gains continued after programmes"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": true,
+      "ref": "Priest, S. and Gass, M.A. (2018) *Effective leadership in adventure programming*. 3rd edn. Champaign, IL: Human Kinetics.",
+      "note": "Adventure experience paradigm, facilitation"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": false,
+      "ref": "Rickinson, M., Dillon, J., Teamey, K., Morris, M., Choi, M.Y., Sanders, D. and Benefield, P. (2004) *A review of research on outdoor learning*. Shrewsbury: Field Studies Council.",
+      "note": "UK evidence review"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": false,
+      "ref": "Waite, S. (ed.) (2017) *Children learning outside the classroom: from birth to eleven*. 2nd edn. London: SAGE.",
+      "note": "Primary-age outdoor learning"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": false,
+      "ref": "Mortlock, C. (1984) *The adventure alternative*. Milnthorpe: Cicerone.",
+      "note": "UK adventure education classic"
+    },
+    {
+      "theme": "Outdoor learning",
+      "checked": false,
+      "ref": "Luckner, J.L. and Nadler, R.S. (1997) *Processing the experience: strategies to enhance and generalize learning*. 2nd edn. Dubuque, IA: Kendall/Hunt.",
+      "note": "Reviewing and transfer"
+    },
+    {
+      "theme": "Wales policy",
+      "checked": true,
+      "ref": "Welsh Government (2017) *Professional standards for further education teachers and work-based learning practitioners in Wales*. Cardiff: Welsh Government.",
+      "note": "Original 2017 standards"
+    },
+    {
+      "theme": "Wales policy",
+      "checked": false,
+      "ref": "Education Workforce Council (2023) *Professional learning and development framework for the post-16 workforce in Wales*.",
+      "note": "Updated standards, July 2023 — confirm exact title/URL"
+    },
+    {
+      "theme": "Wales policy",
+      "checked": true,
+      "ref": "*Additional Learning Needs and Education Tribunal (Wales) Act 2018*.",
+      "note": "ALN legislation"
+    },
+    {
+      "theme": "Wales policy",
+      "checked": true,
+      "ref": "Welsh Government (2021) *The Additional Learning Needs Code for Wales 2021*. Cardiff: Welsh Government.",
+      "note": "In force 1 Sept 2021"
+    },
+    {
+      "theme": "Wales policy",
+      "checked": false,
+      "ref": "Donaldson, G. (2015) *Successful futures: independent review of curriculum and assessment arrangements in Wales*. Cardiff: Welsh Government.",
+      "note": "Origin of Curriculum for Wales"
+    },
+    {
+      "theme": "Core theory",
+      "checked": false,
+      "ref": "Walker, M. and Peyton, J.W.R. (1998) 'Teaching in theatre', in Peyton, J.W.R. (ed.) *Teaching and learning in medical practice*. Rickmansworth: Manticore Europe, pp. 171–180.",
+      "note": "Peyton's 4-stage approach to teaching practical skills"
+    }
   ],
-
   "quotes": [
-    { "text": "Learning is the process whereby knowledge is created through the transformation of experience.", "source": "Kolb (1984)", "page": "p. 38", "checked": false },
-    { "text": "all genuine education comes about through experience", "source": "Dewey (1938)", "page": "p. 25", "checked": false }
+    {
+      "text": "Learning is the process whereby knowledge is created through the transformation of experience.",
+      "source": "Kolb (1984)",
+      "page": "p. 38",
+      "checked": false
+    },
+    {
+      "text": "all genuine education comes about through experience",
+      "source": "Dewey (1938)",
+      "page": "p. 25",
+      "checked": false
+    }
   ],
-
   "ideas": [
-    { "source": "Vygotsky (1978)", "idea": "Zone of proximal development: the gap between what a learner can do alone and with guidance." },
-    { "source": "Schön (1983)", "idea": "Reflection-in-action (adjusting mid-session) vs reflection-on-action (afterwards)." },
-    { "source": "Brookfield (2017)", "idea": "Four lenses: students' eyes, colleagues' perceptions, theory and research, personal experience." },
-    { "source": "Black & Wiliam (1998)", "idea": "Assessment is formative when the evidence is used to adapt teaching." },
-    { "source": "Hattie et al. (1997)", "idea": "Adventure programme effects held and grew at follow-up — unusual in education research." },
-    { "source": "Coffield et al. (2004)", "idea": "Little reliable evidence for matching teaching to learning styles." },
-    { "source": "Gibbs (1988)", "idea": "Description → Feelings → Evaluation → Analysis → Conclusion → Action plan." },
-    { "source": "Kolb (1984)", "idea": "Concrete experience → Reflective observation → Abstract conceptualisation → Active experimentation." }
+    {
+      "source": "Vygotsky (1978)",
+      "idea": "Zone of proximal development: the gap between what a learner can do alone and with guidance."
+    },
+    {
+      "source": "Schön (1983)",
+      "idea": "Reflection-in-action (adjusting mid-session) vs reflection-on-action (afterwards)."
+    },
+    {
+      "source": "Brookfield (2017)",
+      "idea": "Four lenses: students' eyes, colleagues' perceptions, theory and research, personal experience."
+    },
+    {
+      "source": "Black & Wiliam (1998)",
+      "idea": "Assessment is formative when the evidence is used to adapt teaching."
+    },
+    {
+      "source": "Hattie et al. (1997)",
+      "idea": "Adventure programme effects held and grew at follow-up — unusual in education research."
+    },
+    {
+      "source": "Coffield et al. (2004)",
+      "idea": "Little reliable evidence for matching teaching to learning styles."
+    },
+    {
+      "source": "Gibbs (1988)",
+      "idea": "Description → Feelings → Evaluation → Analysis → Conclusion → Action plan."
+    },
+    {
+      "source": "Kolb (1984)",
+      "idea": "Concrete experience → Reflective observation → Abstract conceptualisation → Active experimentation."
+    },
+    {
+      "source": "Peyton (1998)",
+      "idea": "4-stage skills teaching: 1 Demonstration (tutor does it at normal speed, no talk) → 2 Deconstruction (tutor does it slowly, explaining each step) → 3 Comprehension (learner talks the tutor through it) → 4 Performance (learner does it themselves)."
+    }
   ]
 }
