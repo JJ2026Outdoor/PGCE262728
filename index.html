@@ -71,6 +71,10 @@
   /* reading */
   .book{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
   .book .t{font-weight:900}
+  .fmt .fh{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--violet);margin-top:6px}
+  .fmt small{color:var(--muted);font-weight:600}
+  .book .lib{display:inline-block;margin-top:8px;font-weight:900;font-size:13px;color:var(--teal);background:#e3f8f5;text-decoration:none;padding:5px 12px;border-radius:999px}
+  .book .lib:hover{background:#cdf1eb}
   .book .w{color:var(--muted);font-size:14px;font-weight:600}
 
   /* references */
@@ -152,6 +156,12 @@
   .addbox #add-more[hidden]{display:none}
   .addbox button{font:inherit;font-weight:900;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
   .addbox button:disabled{opacity:.5;cursor:default}
+  .addbox .hwtick{display:flex;align-items:center;gap:6px;font-weight:800;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;user-select:none}
+  .addbox .hwtick input{width:18px;height:18px;accent-color:var(--teal)}
+  .addbox #add-due[hidden]{display:none}
+  .brief{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-weight:900;font-size:14px;color:var(--coral);text-decoration:none;background:#ffeef0;padding:6px 12px;border-radius:999px}
+  .brief:hover{background:#ffdfe4}
+  .dl-desc{margin-top:8px;color:var(--ink);font-weight:600;font-size:14px;line-height:1.45}
   .addbox .msg{font-weight:700;color:var(--muted);font-size:14px;margin-top:6px}
 
   .suggest{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,#fff4d6,#ffe6ea);border-radius:18px;padding:14px 18px;margin-bottom:14px;box-shadow:0 3px 12px rgba(31,35,64,.06);transition:transform .1s}
@@ -197,7 +207,6 @@
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
-    <h2><span class="dot" style="background:var(--teal)"></span>Homework &amp; resources</h2>
     <form class="addbox" id="addbox" hidden autocomplete="off">
       <div class="row"><input id="add-url" type="url" placeholder="📋 Paste a link here…" required></div>
       <div id="add-more" hidden>
@@ -207,17 +216,21 @@
         </div>
         <div class="row" style="margin-top:8px">
           <input id="add-note" placeholder="Note (optional)">
-          <input id="add-due" type="date" title="Due date (optional)">
+          <label class="hwtick"><input type="checkbox" id="add-hw"> 📝 Homework</label>
+          <input id="add-due" type="date" title="Due date" hidden>
           <button id="add-go">Add</button>
         </div>
       </div>
       <div class="msg" id="add-msg"></div>
     </form>
+    <h2><span class="dot" style="background:var(--teal)"></span>Homework</h2>
     <div class="res-grid" id="res-now"></div>
     <details class="res-old" id="res-old-wrap" hidden>
-      <summary>Earlier resources (<span id="res-old-count"></span>)</summary>
+      <summary>Earlier homework (<span id="res-old-count"></span>)</summary>
       <div class="res-grid" id="res-old"></div>
     </details>
+    <h2><span class="dot" style="background:var(--violet)"></span>Resources</h2>
+    <div class="res-grid" id="res-lib"></div>
     <div class="cal">
       <div class="cal-head">
         <button class="cal-nav" id="cal-prev" aria-label="Previous month">‹</button>
@@ -228,6 +241,7 @@
       <div class="cal-grid" id="cal-grid"></div>
     </div>
     <h2><span class="dot"></span>Assignments</h2>
+    <div class="tools" id="lvl" hidden></div>
     <div class="grid" id="dl-list"></div>
   </section>
 
@@ -245,11 +259,23 @@
     <div id="ref-list"></div>
     <h2><span class="dot"></span>Harvard formats</h2>
     <div class="card fmt" style="--c:var(--violet)">
-      <div><b>Book:</b> <code>Author, A. (Year) <i>Title</i>. Edn. Place: Publisher.</code></div>
-      <div><b>Chapter:</b> <code>Author (Year) 'Chapter', in Editor (ed.) <i>Book</i>. Place: Publisher, pp. x–y.</code></div>
-      <div><b>Journal:</b> <code>Author (Year) 'Title', <i>Journal</i>, vol(issue), pp. x–y.</code></div>
-      <div><b>Report:</b> <code>Organisation (Year) <i>Title</i>. Place: Publisher. Available at: URL (Accessed: date).</code></div>
-      <div><b>In text:</b> <code>(Petty, 2014)</code> · <code>(Kolb, 1984, p. 38)</code> · <code>(Hattie <i>et al.</i>, 1997)</code></div>
+      <div class="fh">Reference list</div>
+      <div><b>Book:</b> <code>Surname, A. (Year) <i>Title</i>. 2nd edn. Publisher.</code><br><small>No place of publication. Edition only if not the first. Print and e-book are the same.</small></div>
+      <div><b>Chapter:</b> <code>Surname, A. (Year) 'Chapter title', in B. Editor (ed.) <i>Book title</i>. Publisher, pp. 3-22.</code></div>
+      <div><b>Journal:</b> <code>Surname, A. (Year) 'Article title', <i>Journal Title</i>, 19(5), pp. 554-571. Available at: https://doi.org/…</code></div>
+      <div><b>Website:</b> <code>Surname, A. / Organisation (Year) <i>Page title</i>. Available at: URL (Accessed: 1 December 2026).</code></div>
+      <div><b>YouTube:</b> <code>Surname, A. (Year) <i>Video title</i>. Available at: URL (Accessed: date).</code></div>
+      <div><b>Report (print):</b> <code>Organisation (Year) <i>Title</i>. Place: Publisher.</code><br><small>Online: replace place and publisher with Available at: URL (Accessed: date).</small></div>
+      <div><b>Welsh Act:</b> <code><i>Title (Wales) Act Year</i> (anaw 2). Available at: URL (Accessed: date).</code></div>
+      <div><b>Placement report:</b> <code>[Placement school] (Year) <i>[Placement school] report on…</i>. Place: [Placement school]. Unpublished.</code></div>
+      <div><small>4+ authors: <i>et al.</i> in text only, list every author in the reference list. Same author, same year: 2016a, 2016b. A–Z by surname. Titles in sentence case.</small></div>
+      <div class="fh">In text</div>
+      <div><code>(Petty, 2014, p. 5)</code> · <code>Petty (2014, p. 5) argues…</code> · <code>(Hattie et al., 1997)</code><br><small>Full stop goes after the bracket.</small></div>
+      <div><b>Short quote</b> (up to 30 words / 2 lines): in the sentence, “double quotes”, page number.</div>
+      <div><b>Long quote</b> (over 30 words): own indented paragraph, no quote marks, (Surname, Year, p. x).</div>
+      <div><b>Secondary:</b> <code>Barnett (2013, cited in Morton, 2016, p. 17)</code> or <code>quoted in</code>. Only Morton goes in the reference list.</div>
+      <div><b>Paraphrase:</b> page number only if you mean one specific part.</div>
+      <div><b>AI tools:</b> don't reference them. Check the assignment brief before using any.</div>
     </div>
   </section>
 
@@ -292,7 +318,13 @@ function render(d){
   $("#footer").textContent = d.updated ? "Last updated " + niceDate(new Date(d.updated)) : "";
 
   // ---------- deadlines
-  const dls = (d.deadlines||[]).map(x => ({...x, date: x.due ? new Date(x.due) : null}))
+  // level toggle: an assignment with no level (or "both") shows for everyone
+  const lvls = [...new Set((d.deadlines||[]).map(x=>String(x.level||"")).filter(l=>l && l!=="both"))].sort();
+  if (!lvls.includes(LEVEL)) LEVEL = "All";
+  $("#lvl").hidden = !lvls.length;
+  $("#lvl").innerHTML = ["All",...lvls].map(l=>`<button class="filter ${l===LEVEL?"on":""}" data-l="${esc(l)}">${l==="All"?"All levels":"Level "+esc(l)}</button>`).join("");
+  $("#lvl").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; LEVEL=b.dataset.l; try{localStorage.setItem("pgce-level",LEVEL);}catch(err){} render(DATA); };
+  const dls = (d.deadlines||[]).filter(x => LEVEL==="All" || !x.level || x.level==="both" || String(x.level)===LEVEL).map(x => ({...x, date: x.due ? new Date(x.due) : null}))
     .sort((a,b) => (isDone(a.status)-isDone(b.status)) || ((a.date||Infinity)-(b.date||Infinity)));
   $("#dl-list").innerHTML = dls.length ? dls.map(x => {
     let cls="grey", big="—", small="no date";
@@ -302,12 +334,14 @@ function render(d){
       if (n===0) big="!";
       cls = isDone(x.status) ? "green" : n<0 ? "red" : n<=7 ? "red" : n<=21 ? "amber" : "green";
     }
-    const chips = [x.module, x.words, x.weight && x.weight+" weighting"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+    const chips = [x.level && x.level!=="both" && "Level "+x.level, x.module, x.words, x.weight && x.weight+" weighting"].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
     return `<div class="card dl ${isDone(x.status)?"done":""}" style="--c:var(--coral)">
       <div class="days ${cls}"><b>${big}</b><small>${small}</small></div>
       <div><div class="t">${esc(x.title||x.task)}</div>
         <div class="m">${esc(x.task && x.title ? x.task : "")}${x.date && !isNaN(x.date) ? (x.task&&x.title?" · ":"")+"Due "+niceDate(x.date) : ""}</div>
-        <div class="chips">${chips}</div></div>
+        <div class="chips">${chips}</div>
+        ${x.details ? `<div class="dl-desc">${fmt(x.details)}</div>` : ""}
+        ${x.brief && (/^https?:\/\//.test(x.brief) || !/:/.test(x.brief)) ? `<a class="brief" href="${esc(x.brief)}" target="_blank" rel="noopener">📄 What's required →</a>` : ""}</div>
       ${statusPill(x.status)}
     </div>`;
   }).join("") : `<div class="empty">No deadlines yet</div>`;
@@ -341,8 +375,12 @@ function render(d){
         ${chips.length ? `<div class="res-foot">${chips.join("")}</div>` : ""}</div>
     </${tag.split(" ")[0]}>`;
   };
-  const now = res.filter(isCurrent).sort(sortRes), old = res.filter(r => !isCurrent(r)).sort((a,b)=>((b.dueD||b.setD||0)-(a.dueD||a.setD||0)));
-  $("#res-now").innerHTML = now.length ? now.map(resCard).join("") : `<div class="empty">Nothing set right now 🎉</div>`;
+  // homework = ticked as homework, or (if not stated) anything with a due date. Everything else is a resource.
+  const isHw = r => r.homework === true || (r.homework !== false && !!r.dueD && !isNaN(r.dueD));
+  const hw = res.filter(isHw), lib = res.filter(r => !isHw(r)).sort((a,b)=>((b.setD||0)-(a.setD||0)));
+  const now = hw.filter(isCurrent).sort(sortRes), old = hw.filter(r => !isCurrent(r)).sort((a,b)=>((b.dueD||b.setD||0)-(a.dueD||a.setD||0)));
+  $("#res-now").innerHTML = now.length ? now.map(resCard).join("") : `<div class="empty">No homework set right now 🎉</div>`;
+  $("#res-lib").innerHTML = lib.length ? lib.map(resCard).join("") : `<div class="empty">No resources yet</div>`;
   $("#res-old-wrap").hidden = !old.length;
   $("#res-old-count").textContent = old.length;
   $("#res-old").innerHTML = old.map(resCard).join("");
@@ -351,7 +389,7 @@ function render(d){
   const key = dt => dt.getFullYear()+"-"+dt.getMonth()+"-"+dt.getDate();
   const byDay = {};
   dls.forEach(x => { if (x.date && !isNaN(x.date)) (byDay[key(x.date)] ||= []).push(x); });
-  res.forEach(r => { if (r.dueD && !isNaN(r.dueD)) (byDay[key(r.dueD)] ||= []).push({title:r.title, short:r.short || r.title, hw:true}); });
+  hw.forEach(r => { if (r.dueD && !isNaN(r.dueD)) (byDay[key(r.dueD)] ||= []).push({title:r.title, short:r.short || r.title, hw:true}); });
   let view = new Date(t0.getFullYear(), t0.getMonth(), 1);
   const drawCal = () => {
     $("#cal-title").textContent = view.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
@@ -375,7 +413,8 @@ function render(d){
   // ---------- reading
   const rd = d.reading||[];
   $("#read-list").innerHTML = rd.length ? rd.map(b => `<div class="card book" style="--c:var(--teal)">
-      <div><div class="t">${fmt(b.title)}</div><div class="w">${esc(b.why||"")}</div></div>${statusPill(b.status)}</div>`).join("")
+      <div><div class="t">${fmt(b.title)}</div><div class="w">${esc(b.why||"")}</div>
+        ${/^https?:\/\//.test(b.library||"") ? `<a class="lib" href="${esc(b.library)}" target="_blank" rel="noopener">📚 Library${b.ebook?" · e-book":""} →</a>` : ""}</div>${statusPill(b.status)}</div>`).join("")
     : `<div class="empty">No books yet</div>`;
 
   // ---------- references
@@ -460,6 +499,7 @@ const getPending = () => { try { return JSON.parse(localStorage.getItem(PENDING)
 const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a)); } catch(e){} };
 
 let DATA = null;
+let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
 function mergeAndRender(base, sheet){
   const known = new Set([...(base.resources||[]), ...sheet].map(r=>r.url));
   const pending = getPending().filter(p => !known.has(p.url) && Date.now()-p.at < 2*DAY);   // drop once the sheet has caught up
@@ -483,10 +523,13 @@ function setupAddBox(d){
         if (j.title) title.value = j.title; } catch(e){} }
     title.focus(); title.select();
   });
+  const hwTick = $("#add-hw"), due = $("#add-due");
+  hwTick.addEventListener("change", () => { due.hidden = !hwTick.checked; due.required = hwTick.checked; if (hwTick.checked) due.focus(); else due.value = ""; });
   box.addEventListener("submit", async e => {
     e.preventDefault();
     const item = { url:url.value.trim(), title:title.value.trim(), type:type.value, note:$("#add-note").value.trim(),
-                   due:$("#add-due").value, set:new Date().toISOString().slice(0,10), at:Date.now() };
+                   due:$("#add-hw").checked ? $("#add-due").value : "", homework:$("#add-hw").checked,
+                   set:new Date().toISOString().slice(0,10), at:Date.now() };
     const body = new URLSearchParams();
     body.append(F.url,item.url); body.append(F.title,item.title); body.append(F.type,item.type);
     body.append(F.note,item.note); body.append(F.due,item.due);
@@ -495,7 +538,7 @@ function setupAddBox(d){
       await fetch(f.action, {method:"POST", mode:"no-cors", body});
       setPending([...getPending(), item]);
       DATA.resources = [...DATA.resources, item]; render(DATA);
-      box.reset(); $("#add-more").hidden = true;
+      box.reset(); $("#add-more").hidden = true; due.hidden = true; due.required = false;
       msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
     } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#add-go").disabled = false;
