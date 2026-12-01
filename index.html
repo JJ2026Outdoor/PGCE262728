@@ -178,8 +178,6 @@
     </div>
     <h2><span class="dot"></span>Assignments</h2>
     <div class="grid" id="dl-list"></div>
-    <h2><span class="dot" style="background:var(--teal)"></span>Teaching practice</h2>
-    <div id="req"></div>
   </section>
 
   <section id="reading" style="--c:var(--teal)">
@@ -289,12 +287,6 @@ function render(d){
   $("#cal-today").onclick = () => { view = new Date(t0.getFullYear(), t0.getMonth(), 1); drawCal(); };
   drawCal();
 
-  const req = d.practice||[];
-  $("#req").innerHTML = req.length ? `<table><tr><th>Requirement</th><th>Done</th><th class="hide-sm">Progress</th></tr>${
-    req.map(r => { const t=+r.target||0, n=+r.done||0, p=t?Math.min(100,Math.round(n/t*100)):0;
-      return `<tr><td><b>${esc(r.item)}</b></td><td>${esc(r.done??0)} / ${esc(r.target||"?")}</td><td class="hide-sm"><div class="bar"><i style="width:${p}%"></i></div></td></tr>`;}).join("")
-  }</table>` : `<div class="empty">Nothing added yet</div>`;
-
   // ---------- reading
   const rd = d.reading||[];
   $("#read-list").innerHTML = rd.length ? rd.map(b => `<div class="card book" style="--c:var(--teal)">
@@ -337,17 +329,11 @@ function render(d){
   // ---------- hero stats
   const upcoming = dls.filter(x => x.date && !isNaN(x.date) && !isDone(x.status) && x.date >= today());
   const next = upcoming[0];
-  const doneCount = dls.filter(x=>isDone(x.status)).length;
-  const readCount = rd.filter(b=>["read","key text"].includes(String(b.status).toLowerCase())).length;
   $("#hero").innerHTML = `
     <div class="stat" style="--c:var(--coral)"><div class="k">Next deadline</div>
       <div class="v">${next ? Math.round((next.date-today())/DAY)+" days" : "—"}</div>
       <div class="s">${next ? esc(next.title||next.task) : "Nothing due"}</div></div>
-    <div class="stat" style="--c:var(--teal)"><div class="k">Assignments done</div>
-      <div class="v">${doneCount} / ${dls.length}</div><div class="s">submitted or marked</div></div>
-    <div class="stat" style="--c:var(--violet)"><div class="k">Books read</div>
-      <div class="v">${readCount} / ${rd.length}</div><div class="s">on the reading list</div></div>
-    <div class="stat" style="--c:var(--orange)"><div class="k">References</div>
+    <div class="stat" style="--c:var(--violet)"><div class="k">References</div>
       <div class="v">${refs.length}</div><div class="s">ready to copy</div></div>`;
 }
 

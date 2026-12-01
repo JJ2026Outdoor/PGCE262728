@@ -2,7 +2,7 @@
   "title": "PGCE PCET",
   "subtitle": "Deadlines · Reading · References",
   "updated": "2026-12-01",
-  "suggestUrl": "",
+  "suggestUrl": "https://docs.google.com/forms/d/e/1FAIpQLSezi8xlz3kfEPC8UdMrj2vTeWM3iP_7uBExM8BBGVFNQgfKkw/viewform",
 
   "deadlines": [
     { "module": "", "title": "Practical Teaching Assessment 1", "short": "PTA 1 · Micro teach", "task": "Micro teach reflection", "words": "1,500 words", "weight": "", "due": "2026-12-15", "status": "Not started" },
@@ -10,12 +10,6 @@
     { "module": "", "title": "Critical review of digital pedagogy", "short": "Digital pedagogy review", "task": "Critical review", "words": "", "weight": "", "due": "2027-02-02", "status": "Not started" }
   ],
 
-  "practice": [
-    { "item": "Teaching practice hours", "target": "", "done": 0 },
-    { "item": "Formal observations", "target": "", "done": 0 },
-    { "item": "Mentor meetings", "target": "", "done": 0 },
-    { "item": "Peer observations", "target": "", "done": 0 }
-  ],
 
   "reading": [
     { "title": "Petty (2014) *Teaching today*", "why": "Whole-course backbone", "status": "Not got" },
