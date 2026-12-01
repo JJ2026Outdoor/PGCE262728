@@ -1,6 +1,6 @@
 {
   "title": "PGCE PCET",
-  "subtitle": "Deadlines · Reading · References",
+  "subtitle": "Homework · Deadlines · Reading · References",
   "updated": "2026-12-01",
   "suggestUrl": "https://docs.google.com/forms/d/e/1FAIpQLSezi8xlz3kfEPC8UdMrj2vTeWM3iP_7uBExM8BBGVFNQgfKkw/viewform",
 
@@ -10,6 +10,8 @@
     { "module": "", "title": "Critical review of digital pedagogy", "short": "Digital pedagogy review", "task": "Critical review", "words": "", "weight": "", "due": "2027-02-02", "status": "Not started" }
   ],
 
+
+  "resources": [],
 
   "reading": [
     { "title": "Petty (2014) *Teaching today*", "why": "Whole-course backbone", "status": "Not got" },

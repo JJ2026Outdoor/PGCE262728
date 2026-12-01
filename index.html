@@ -124,6 +124,22 @@
     .cal-title{font-size:18px}
   }
 
+  /* homework & resources */
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+  .res{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(31,35,64,.06);text-decoration:none;color:var(--ink);border-top:6px solid var(--rc,var(--teal));transition:transform .1s}
+  a.res:hover{transform:translateY(-2px)}
+  .res-thumb{aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative}
+  .res-thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(255,93,115,.92);color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px}
+  .res-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .res-type{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--rc,var(--teal))}
+  .res-title{font-weight:900;font-size:17px;line-height:1.3}
+  .res-note{color:var(--muted);font-weight:600;font-size:14px}
+  .res-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .res-old{margin-top:12px}
+  .res-old summary{cursor:pointer;font-weight:800;color:var(--muted);padding:8px 0}
+  .res-old .res{opacity:.75}
+  .cal-ev.hw{background:var(--teal)}
+
   .suggest{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,#fff4d6,#ffe6ea);border-radius:18px;padding:14px 18px;margin-bottom:14px;box-shadow:0 3px 12px rgba(31,35,64,.06);transition:transform .1s}
   .suggest:hover{transform:translateY(-2px)}
   .suggest[hidden]{display:none}
@@ -159,7 +175,7 @@
 <div class="hero" id="hero"></div>
 
 <nav id="nav">
-  <button data-tab="deadlines" style="--c:var(--coral)">📅 Deadlines</button>
+  <button data-tab="deadlines" style="--c:var(--coral)">🏠 Home</button>
   <button data-tab="reading" style="--c:var(--teal)">📚 Reading</button>
   <button data-tab="references" style="--c:var(--violet)">🔖 References</button>
   <button data-tab="quotes" style="--c:var(--orange)">💬 Quotes &amp; ideas</button>
@@ -167,6 +183,12 @@
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
+    <h2><span class="dot" style="background:var(--teal)"></span>Homework &amp; resources</h2>
+    <div class="res-grid" id="res-now"></div>
+    <details class="res-old" id="res-old-wrap" hidden>
+      <summary>Earlier resources (<span id="res-old-count"></span>)</summary>
+      <div class="res-grid" id="res-old"></div>
+    </details>
     <div class="cal">
       <div class="cal-head">
         <button class="cal-nav" id="cal-prev" aria-label="Previous month">‹</button>
@@ -261,12 +283,46 @@ function render(d){
     </div>`;
   }).join("") : `<div class="empty">No deadlines yet</div>`;
 
+  // ---------- homework & resources
+  const TYPES = {
+    video:["🎬 Video","var(--coral)"], article:["📰 Article","var(--violet)"], reading:["📖 Reading","var(--teal)"],
+    podcast:["🎧 Podcast","var(--orange)"], task:["✏️ Task","var(--blue)"], website:["🌐 Website","var(--blue)"]
+  };
+  const ytId = u => { const m = String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/); return m ? m[1] : null; };
+  const res = (d.resources||[]).map(r => ({...r, dueD: r.due ? new Date(r.due) : null, setD: r.set ? new Date(r.set) : null}));
+  const t0 = today();
+  // current = due today or later, OR no due date and set within the last 14 days (or no dates at all)
+  const isCurrent = r => r.dueD && !isNaN(r.dueD) ? r.dueD >= t0 : (r.setD && !isNaN(r.setD) ? (t0 - r.setD) / DAY <= 14 : true);
+  const sortRes = (a,b) => ((a.dueD||Infinity) - (b.dueD||Infinity)) || ((b.setD||0) - (a.setD||0));
+  const resCard = r => {
+    const [label,col] = TYPES[String(r.type||"").toLowerCase()] || ["🔗 Resource","var(--teal)"];
+    const yt = ytId(r.url);
+    const chips = [];
+    if (r.dueD && !isNaN(r.dueD)) { const n = Math.round((r.dueD - t0)/DAY);
+      chips.push(`<span class="pill ${n<0?"grey":n<=2?"red":n<=7?"amber":"green"}">${n<0?"Was due":n===0?"Due today":"Due"} ${r.dueD.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span>`); }
+    if (r.length) chips.push(`<span class="chip">⏱ ${esc(r.length)}</span>`);
+    if (r.module) chips.push(`<span class="chip">${esc(r.module)}</span>`);
+    const safeUrl = /^https?:\/\//.test(r.url||"") ? r.url : "";
+    const tag = safeUrl ? `a href="${esc(safeUrl)}" target="_blank" rel="noopener"` : "div";
+    return `<${tag} class="res" style="--rc:${col}">
+      ${yt ? `<div class="res-thumb" style="background-image:url('https://img.youtube.com/vi/${yt}/hqdefault.jpg')"></div>` : ""}
+      <div class="res-body"><div class="res-type">${label}</div>
+        <div class="res-title">${fmt(r.title)}</div>
+        ${r.note ? `<div class="res-note">${esc(r.note)}</div>` : ""}
+        ${chips.length ? `<div class="res-foot">${chips.join("")}</div>` : ""}</div>
+    </${tag.split(" ")[0]}>`;
+  };
+  const now = res.filter(isCurrent).sort(sortRes), old = res.filter(r => !isCurrent(r)).sort((a,b)=>((b.dueD||b.setD||0)-(a.dueD||a.setD||0)));
+  $("#res-now").innerHTML = now.length ? now.map(resCard).join("") : `<div class="empty">Nothing set right now 🎉</div>`;
+  $("#res-old-wrap").hidden = !old.length;
+  $("#res-old-count").textContent = old.length;
+  $("#res-old").innerHTML = old.map(resCard).join("");
+
   // ---------- calendar
   const key = dt => dt.getFullYear()+"-"+dt.getMonth()+"-"+dt.getDate();
   const byDay = {};
   dls.forEach(x => { if (x.date && !isNaN(x.date)) (byDay[key(x.date)] ||= []).push(x); });
-  const t0 = today();
-  const firstUpcoming = dls.find(x => x.date && !isNaN(x.date) && !isDone(x.status) && x.date >= t0);
+  res.forEach(r => { if (r.dueD && !isNaN(r.dueD)) (byDay[key(r.dueD)] ||= []).push({title:r.title, short:r.short || r.title, hw:true}); });
   let view = new Date(t0.getFullYear(), t0.getMonth(), 1);
   const drawCal = () => {
     $("#cal-title").textContent = view.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
@@ -278,7 +334,7 @@ function render(d){
       const evs = byDay[key(c)]||[];
       const cls = ["cal-day", c.getMonth()!==view.getMonth()?"out":"", (c.getDay()%6===0)?"wknd":"", +c===+t0?"today":""].join(" ");
       html += `<div class="${cls}" title="${esc(evs.map(e=>e.title).join(", "))}"><span class="n">${c.getDate()}</span>${
-        evs.map(e=>`<div class="cal-ev ${isDone(e.status)?"done":(c<t0?"past":"")}">${esc(e.short||e.title||e.task)}</div>`).join("")}</div>`;
+        evs.map(e=>`<div class="cal-ev ${e.hw?"hw":isDone(e.status)?"done":(c<t0?"past":"")}">${esc(e.short||e.title||e.task)}</div>`).join("")}</div>`;
     }
     $("#cal-grid").innerHTML = html;
   };
