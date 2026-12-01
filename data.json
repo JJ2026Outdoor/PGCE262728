@@ -54,6 +54,11 @@
       "status": "Not got"
     },
     {
+      "title": "Bates (2023) *Learning theories simplified*",
+      "why": "Quick look-up for any theory, with how to apply it",
+      "status": "Not got"
+    },
+    {
       "title": "Gravells (2017) *Principles and practices of teaching and training*",
       "why": "FE / PCET specific",
       "status": "Not got"
@@ -91,6 +96,12 @@
       "checked": true,
       "ref": "Gravells, A. (2017) *Principles and practices of teaching and training: a guide for teachers and trainers in the FE and skills sector*. London: Learning Matters.",
       "note": "FE planning, assessment, quality assurance"
+    },
+    {
+      "theme": "Core theory",
+      "checked": true,
+      "ref": "Bates, B. (2023) *Learning theories simplified: ...and how to apply them to teaching*. 3rd edn. London: SAGE.",
+      "note": "100+ theories, each under 350 words with a 'how to use it' section"
     },
     {
       "theme": "Core theory",
