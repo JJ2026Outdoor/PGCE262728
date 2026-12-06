@@ -153,6 +153,7 @@
   .addbox input,.addbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
   .ref a{color:var(--violet);font-weight:700;word-break:break-all}
   .addbox [hidden]{display:none!important}
+  .stsel{font:inherit;font-weight:800;font-size:13px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;align-self:start}
   .addmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .addmodes[hidden]{display:none}
   .addmodes .mode{font:inherit;font-weight:900;background:#fff;color:var(--ink,#1f2340);border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
@@ -220,7 +221,23 @@
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
-    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button></div>
+    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button><button type="button" class="mode" data-m="asn">📌 Assignment</button></div>
+    <form class="addbox" id="asnbox" hidden autocomplete="off">
+      <div class="row"><input id="a-title" placeholder="Assignment title" required style="flex:2 1 240px"><input id="a-task" placeholder="Type, e.g. Essay, Presentation" style="flex:1 1 180px"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="a-due" type="date" title="Due date">
+        <input id="a-words" placeholder="Length, e.g. 2,000 words" style="flex:1 1 160px">
+        <input id="a-weight" placeholder="Weighting, e.g. 50%" style="flex:1 1 120px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="a-level" title="Level"><option value="both">Both levels</option><option value="5">Level 5</option><option value="6">Level 6</option></select>
+        <select id="a-unit" title="Unit"></select>
+        <select id="a-status" title="Status"><option>Not started</option><option>Researching</option><option>Drafting</option><option>Draft sent</option><option>Submitted</option><option>Marked</option></select>
+      </div>
+      <div class="row" style="margin-top:8px"><input id="a-details" placeholder="What's required, in a line (optional)" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:8px"><input id="a-brief" type="url" placeholder="Link to the brief (optional)" style="flex:1 1 240px"><button id="a-go">Add</button></div>
+      <div class="msg" id="a-msg"></div>
+    </form>
     <form class="addbox" id="srcbox" hidden autocomplete="off">
       <div class="row">
         <select id="s-kind"><option value="book">📕 Book</option><option value="chapter">📑 Chapter in edited book</option><option value="journal">📰 Journal article</option><option value="web">🌐 Website</option><option value="youtube">🎬 YouTube video</option><option value="report">📋 Report</option><option value="act">⚖️ Act of law</option></select>
@@ -399,7 +416,7 @@ function render(d){
         <div class="chips">${chips}</div>
         ${x.details ? `<div class="dl-desc">${fmt(x.details)}</div>` : ""}
         ${x.brief && (/^https?:\/\//.test(x.brief) || !/:/.test(x.brief)) ? `<a class="brief" href="${esc(x.brief)}" target="_blank" rel="noopener">📄 What's required →</a>` : ""}</div>
-      ${statusPill(x.status)}
+      ${x._asn && ADD ? `<select class="stsel" data-id="${esc(x.id)}" title="Change status">${["Not started","Researching","Drafting","Draft sent","Submitted","Marked"].map(o=>`<option${o===x.status?" selected":""}>${o}</option>`).join("")}</select>` : statusPill(x.status)}
     </div>`;
   };
   $("#dl-list").innerHTML = dls.length ? dls.map(dlCard).join("") : `<div class="empty">No deadlines yet</div>`;
@@ -570,12 +587,13 @@ const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
   return ""; };
 function sheetRows(csv){
-  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[]};
+  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[]};
   const h = rows[0].map(x=>x.trim().toLowerCase());
   const col = n => h.indexOf(n);
-  const out = {res:[], src:[]};
+  const out = {res:[], src:[], asn:[]};
   rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
     const note = r[col("note")]||"";
+    if (note.startsWith("ASN1:")) { try { out.asn.push(JSON.parse(note.slice(5))); return; } catch(e){} }
     if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
     const um = note.match(/^\[U(\w+)\]\s?/);
     out.res.push({ set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
@@ -589,7 +607,8 @@ const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a))
 
 let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
-let BASE = null, SHEET = {res:[], src:[]};
+let BASE = null, SHEET = {res:[], src:[], asn:[]};
+const ADD = /[?&]add\b/.test(location.search);
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
 const tidy = x => String(x||"").trim().replace(/\.+$/,"");
@@ -623,11 +642,14 @@ function srcReading(s, d){
 function rebuild(){
   const known = new Set([...(BASE.resources||[]), ...SHEET.res].map(r=>r.url));
   const ids = new Set(SHEET.src.map(x=>x.id));
-  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
+  const sheetV = {}; SHEET.asn.forEach(a => sheetV[a.id] = Math.max(sheetV[a.id]||0, a.v||0));
+  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
+  const asnMap = {}; [...SHEET.asn, ...pending.filter(p=>p.asn).map(p=>p.asn)].forEach(a => { if (!asnMap[a.id] || (a.v||0) >= (asnMap[a.id].v||0)) asnMap[a.id] = a; });
   setPending(pending);
   const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
   DATA = {...BASE,
-    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src)],
+    deadlines: [...(BASE.deadlines||[]), ...Object.values(asnMap).map(a => ({...a, _asn:true}))],
+    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn)],
     reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))],
     references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))] };
   render(DATA);
@@ -636,7 +658,7 @@ function mergeAndRender(base, sheet){ BASE = base; SHEET = sheet; rebuild(); }
 
 function fillUnits(){
   const UL = unitList(BASE || {});
-  ["#add-unit","#s-unit"].forEach(id => { const el = $(id); if (!el) return;
+  ["#add-unit","#s-unit","#a-unit"].forEach(id => { const el = $(id); if (!el) return;
     el.innerHTML = UL.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("") + `<option value="all">All units</option>`; el.value = UNIT; });
 }
 
@@ -693,7 +715,8 @@ function setupSrcBox(d, f, F){
   kind.addEventListener("change", showFields); showFields();
   $("#addmodes").onclick = e => { const b = e.target.closest(".mode"); if (!b) return;
     document.querySelectorAll(".addmodes .mode").forEach(x => x.classList.toggle("on", x===b));
-    sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m === "src"; };
+    sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m !== "link"; $("#asnbox").hidden = b.dataset.m !== "asn"; };
+  setupAsnBox(d, f, F);
   sb.addEventListener("submit", async e => {
     e.preventDefault();
     if (!$("#s-ref").checked && !$("#s-rd").checked) { msg.textContent = "Tick References, Reading list, or both."; return; }
@@ -719,6 +742,38 @@ function setupSrcBox(d, f, F){
   });
 }
 
+// ---------- assignments added from the page (saved in the Sheet like everything else)
+function setupAsnBox(d, f, F){
+  const box = $("#asnbox"), msg = $("#a-msg");
+  const post = async a => {
+    const body = new URLSearchParams();
+    body.append(F.url, a.brief || (location.href.split("?")[0].split("#")[0] + "#asn" + a.id));
+    body.append(F.title, a.title); body.append(F.type, "reading"); body.append(F.note, "ASN1:" + JSON.stringify(a)); body.append(F.due, "");
+    await fetch(f.action, {method:"POST", mode:"no-cors", body});
+    setPending([...getPending().filter(p => !(p.asn && p.asn.id === a.id)), {asn:a, at:Date.now()}]);
+    rebuild();
+  };
+  box.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const now = Date.now();
+    const a = { id:String(now), v:now, title:v("#a-title"), task:v("#a-task"), due:v("#a-due"), words:v("#a-words"), weight:v("#a-weight"),
+      level:$("#a-level").value, unit:$("#a-unit").value, status:$("#a-status").value, details:v("#a-details"), brief:v("#a-brief") };
+    Object.keys(a).forEach(k => { if (a[k]==="") delete a[k]; });
+    $("#a-go").disabled = true; msg.textContent = "Saving…";
+    try { await post(a); box.reset(); fillUnits(); msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes."; }
+    catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
+    $("#a-go").disabled = false;
+  });
+  // change an added assignment's status from its card
+  document.addEventListener("change", async e => {
+    const sel = e.target.closest(".stsel"); if (!sel) return;
+    const cur = (DATA.deadlines||[]).find(x => x._asn && x.id === sel.dataset.id); if (!cur) return;
+    const {_asn, ...rest} = cur;
+    try { await post({...rest, status:sel.value, v:Date.now()}); } catch(err){ sel.value = cur.status; }
+  });
+}
+
 // ---------- load data
 fetch("data.json?v=" + Date.now())
   .then(r => r.text())
@@ -726,7 +781,7 @@ fetch("data.json?v=" + Date.now())
     let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
       `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
-    let sheet = {res:[], src:[]};
+    let sheet = {res:[], src:[], asn:[]};
     if (/^https:\/\//.test(d.resourcesCsv||"")) {
       try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
     }
