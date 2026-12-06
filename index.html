@@ -93,6 +93,10 @@
   .tag{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
   .tag.y{background:var(--green-bg);color:#067a5d}
   .tag.n{background:var(--amber-bg);color:#a15c00}
+  .statsel{font:inherit;font-weight:800;font-size:13px;padding:5px 8px;border:2px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;align-self:start}
+  .statsel.tagsel{font-size:11px;font-weight:900;padding:1px 4px;margin-left:6px;vertical-align:middle}
+  .statsel.y{background:var(--green-bg);color:#067a5d;border-color:#067a5d}
+  .statsel.n{background:var(--amber-bg);color:#a15c00;border-color:#a15c00}
   .theme-h{font-weight:900;margin:20px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--violet)}
 
   /* quotes */
@@ -153,6 +157,8 @@
   .addbox input,.addbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
   .ref a{color:var(--violet);font-weight:700;word-break:break-all}
   .addbox [hidden]{display:none!important}
+  .addbox #a-cancel{background:#fff;color:var(--muted);border:2px solid var(--line)}
+  .editbtn{font:inherit;font-weight:800;font-size:13px;background:#fff;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:4px 12px;margin-top:8px;cursor:pointer}
   .stsel{font:inherit;font-weight:800;font-size:13px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;align-self:start}
   .addmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .addmodes[hidden]{display:none}
@@ -235,7 +241,7 @@
         <select id="a-status" title="Status"><option>Not started</option><option>Researching</option><option>Drafting</option><option>Draft sent</option><option>Submitted</option><option>Marked</option></select>
       </div>
       <div class="row" style="margin-top:8px"><input id="a-details" placeholder="What's required, in a line (optional)" style="flex:1 1 100%"></div>
-      <div class="row" style="margin-top:8px"><input id="a-brief" type="url" placeholder="Link to the brief (optional)" style="flex:1 1 240px"><button id="a-go">Add</button></div>
+      <div class="row" style="margin-top:8px"><input id="a-brief" type="url" placeholder="Link to the brief (optional)" style="flex:1 1 240px"><button id="a-go">Add</button><button type="button" id="a-cancel" hidden>Cancel</button></div>
       <div class="msg" id="a-msg"></div>
     </form>
     <form class="addbox" id="srcbox" hidden autocomplete="off">
@@ -380,9 +386,14 @@ const niceDate = d => d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric
 const STATUS = {
   "not started":["grey","⬜"], "researching":["amber","🔎"], "drafting":["amber","✍️"],
   "draft sent":["amber","📨"], "submitted":["green","✅"], "marked":["green","🎓"],
-  "not got":["grey","⬜"], "got":["amber","📚"], "skimmed":["amber","👀"], "read":["green","📖"], "key text":["green","⭐"]
+  "not got":["grey","⬜"], "got":["amber","📚"], "started":["amber","▶️"], "skimmed":["amber","👀"], "read":["green","📖"], "key text":["green","⭐"]
 };
 const statusPill = s => { const [cls,ic] = STATUS[String(s||"").toLowerCase()] || ["grey","•"]; return `<span class="pill ${cls}">${ic} ${esc(s||"—")}</span>`; };
+const hash = s => { let h = 5381; for (const c of s) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
+const statKey = (kind, text) => kind + ":" + hash(String(text||"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,80));
+const READ_OPTS = ["Not got","Got","Started","Skimmed","Read","Key text"], CHK_OPTS = ["Not checked","Checked"];
+const statSel = (kind, key, opts, cur, cls) => `<select class="statsel ${cls||""}" data-kind="${kind}" data-k="${esc(key)}" title="Change status">${
+  (opts.includes(cur) ? opts : [cur, ...opts]).map(o => `<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
 const isDone = s => ["submitted","marked"].includes(String(s||"").toLowerCase());
 
 function render(d){
@@ -415,8 +426,9 @@ function render(d){
         <div class="m">${esc(x.task && x.title ? x.task : "")}${x.date && !isNaN(x.date) ? (x.task&&x.title?" · ":"")+"Due "+niceDate(x.date) : ""}</div>
         <div class="chips">${chips}</div>
         ${x.details ? `<div class="dl-desc">${fmt(x.details)}</div>` : ""}
-        ${x.brief && (/^https?:\/\//.test(x.brief) || !/:/.test(x.brief)) ? `<a class="brief" href="${esc(x.brief)}" target="_blank" rel="noopener">📄 What's required →</a>` : ""}</div>
-      ${x._asn && ADD ? `<select class="stsel" data-id="${esc(x.id)}" title="Change status">${["Not started","Researching","Drafting","Draft sent","Submitted","Marked"].map(o=>`<option${o===x.status?" selected":""}>${o}</option>`).join("")}</select>` : statusPill(x.status)}
+        ${x.brief && (/^https?:\/\//.test(x.brief) || !/:/.test(x.brief)) ? `<a class="brief" href="${esc(x.brief)}" target="_blank" rel="noopener">📄 What's required →</a>` : ""}
+        ${ADD && x.id ? `<div><button type="button" class="editbtn" data-id="${esc(x.id)}">✏️ Edit</button></div>` : ""}</div>
+      ${ADD && x.id ? `<select class="stsel" data-id="${esc(x.id)}" title="Change status">${["Not started","Researching","Drafting","Draft sent","Submitted","Marked"].map(o=>`<option${o===x.status?" selected":""}>${o}</option>`).join("")}</select>` : statusPill(x.status)}
     </div>`;
   };
   $("#dl-list").innerHTML = dls.length ? dls.map(dlCard).join("") : `<div class="empty">No deadlines yet</div>`;
@@ -489,7 +501,7 @@ function render(d){
   const rd = d.reading||[];
   const readCard = b => `<div class="card book" style="--c:var(--teal)">
       <div><div class="t">${fmt(b.title)}</div><div class="w">${esc(b.why||"")}</div>
-        ${/^https?:\/\//.test(b.library||"") ? `<a class="lib" href="${esc(b.library)}" target="_blank" rel="noopener">📚 Library${b.ebook?" · e-book":""} →</a>` : ""}</div>${statusPill(b.status)}</div>`;
+        ${/^https?:\/\//.test(b.library||"") ? `<a class="lib" href="${esc(b.library)}" target="_blank" rel="noopener">📚 Library${b.ebook?" · e-book":""} →</a>` : ""}</div>${ADD && b._k ? statSel("read", b._k, READ_OPTS, b.status || "Not got") : statusPill(b.status)}</div>`;
   $("#read-list").innerHTML = rd.length ? rd.map(readCard).join("") : `<div class="empty">No books yet</div>`;
 
   // ---------- references
@@ -504,7 +516,7 @@ function render(d){
   let active = "All";
   const drawFilters = () => $("#filters").innerHTML = ["All",...themes].map(t=>`<button class="filter ${t===active?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
   const refCard = r => `<div class="card ref" style="--c:var(--violet)">
-        <div><div class="r">${linkify(fmt(r.ref))}<span class="tag ${r.checked?"y":"n"}">${r.checked?"✓ checked":"check edition"}</span></div>
+        <div><div class="r">${linkify(fmt(r.ref))}${ADD && r._k ? statSel("ref", r._k, CHK_OPTS, r.checked ? "Checked" : "Not checked", "tagsel " + (r.checked?"y":"n")) : `<span class="tag ${r.checked?"y":"n"}">${r.checked?"✓ checked":"check edition"}</span>`}</div>
         ${r.note?`<div class="n">${esc(r.note)}</div>`:""}
         ${libFor(r) ? `<a class="lib" href="${esc(libFor(r))}" target="_blank" rel="noopener">📚 Library →</a>` : ""}</div>
         <button class="copy" data-copy="${esc(plain(r.ref))}">Copy</button></div>`;
@@ -528,7 +540,7 @@ function render(d){
   const qs = d.quotes||[];
   const quoteCard = q => `<div class="card" style="--c:var(--orange)">
       <div class="q">“${esc(q.text)}”</div>
-      <div class="q-src">${esc(q.source)}${q.page?", "+esc(q.page):""}<span class="tag ${q.checked?"y":"n"}">${q.checked?"✓ page checked":"check page"}</span></div></div>`;
+      <div class="q-src">${esc(q.source)}${q.page?", "+esc(q.page):""}${ADD && q._k ? statSel("quote", q._k, CHK_OPTS, q.checked ? "Checked" : "Not checked", "tagsel " + (q.checked?"y":"n")) : `<span class="tag ${q.checked?"y":"n"}">${q.checked?"✓ page checked":"check page"}</span>`}</div></div>`;
   $("#quote-list").innerHTML = qs.length ? qs.map(quoteCard).join("") : `<div class="empty">No quotes yet</div>`;
   const ids = d.ideas||[];
   const ideaCard = i => `<div class="card idea" style="--c:var(--yellow)"><span class="s">${esc(i.source)}</span> — ${esc(i.idea)}</div>`;
@@ -587,13 +599,14 @@ const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
   return ""; };
 function sheetRows(csv){
-  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[]};
+  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[], stat:[]};
   const h = rows[0].map(x=>x.trim().toLowerCase());
   const col = n => h.indexOf(n);
-  const out = {res:[], src:[], asn:[]};
+  const out = {res:[], src:[], asn:[], stat:[]};
   rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
     const note = r[col("note")]||"";
     if (note.startsWith("ASN1:")) { try { out.asn.push(JSON.parse(note.slice(5))); return; } catch(e){} }
+    if (note.startsWith("STAT1:")) { try { out.stat.push(JSON.parse(note.slice(6))); return; } catch(e){} }
     if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
     const um = note.match(/^\[U(\w+)\]\s?/);
     out.res.push({ set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
@@ -607,8 +620,9 @@ const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a))
 
 let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
-let BASE = null, SHEET = {res:[], src:[], asn:[]};
+let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[]};
 const ADD = /[?&]add\b/.test(location.search);
+let EDITING = null;
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
 const tidy = x => String(x||"").trim().replace(/\.+$/,"");
@@ -643,15 +657,24 @@ function rebuild(){
   const known = new Set([...(BASE.resources||[]), ...SHEET.res].map(r=>r.url));
   const ids = new Set(SHEET.src.map(x=>x.id));
   const sheetV = {}; SHEET.asn.forEach(a => sheetV[a.id] = Math.max(sheetV[a.id]||0, a.v||0));
-  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
+  const statV = {}; (SHEET.stat||[]).forEach(a => statV[a.key] = Math.max(statV[a.key]||0, a.v||0));
+  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.stat ? (statV[p.stat.key]||0) < (p.stat.v||0) : p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
   const asnMap = {}; [...SHEET.asn, ...pending.filter(p=>p.asn).map(p=>p.asn)].forEach(a => { if (!asnMap[a.id] || (a.v||0) >= (asnMap[a.id].v||0)) asnMap[a.id] = a; });
   setPending(pending);
+  const sv = {}; [...(SHEET.stat||[]), ...pending.filter(p=>p.stat).map(p=>p.stat)].forEach(a => { if (!sv[a.key] || (a.v||0) >= (sv[a.key].v||0)) sv[a.key] = a; });
+  const withStat = (kind, text, o, f) => { const k = statKey(kind, text); return {...o, _k:k, ...(sv[k] ? f(sv[k].val) : {})}; };
   const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
   DATA = {...BASE,
-    deadlines: [...(BASE.deadlines||[]), ...Object.values(asnMap).map(a => ({...a, _asn:true}))],
-    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn)],
-    reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))],
-    references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))] };
+    deadlines: (() => {
+      const base = (BASE.deadlines||[]).map(x => ({...x, id: x.id || "b-" + String(x.title||x.task||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")}));
+      const baseIds = new Set(base.map(x=>x.id));
+      return [...base.map(x => asnMap[x.id] ? {...asnMap[x.id], _asn:true} : x),
+              ...Object.values(asnMap).filter(a => !baseIds.has(a.id)).map(a => ({...a, _asn:true}))];
+    })(),
+    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat)],
+    reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))].map(b => withStat("read", plain(b.title), b, v => ({status:v}))),
+    references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))].map(r => withStat("ref", plain(r.ref), r, v => ({checked:v==="Checked"}))),
+    quotes: (BASE.quotes||[]).map(q => withStat("quote", q.text, q, v => ({checked:v==="Checked"}))) };
   render(DATA);
 }
 function mergeAndRender(base, sheet){ BASE = base; SHEET = sheet; rebuild(); }
@@ -716,7 +739,7 @@ function setupSrcBox(d, f, F){
   $("#addmodes").onclick = e => { const b = e.target.closest(".mode"); if (!b) return;
     document.querySelectorAll(".addmodes .mode").forEach(x => x.classList.toggle("on", x===b));
     sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m !== "link"; $("#asnbox").hidden = b.dataset.m !== "asn"; };
-  setupAsnBox(d, f, F);
+  setupAsnBox(d, f, F); setupStatusSel(f, F);
   sb.addEventListener("submit", async e => {
     e.preventDefault();
     if (!$("#s-ref").checked && !$("#s-rd").checked) { msg.textContent = "Tick References, Reading list, or both."; return; }
@@ -745,6 +768,20 @@ function setupSrcBox(d, f, F){
 // ---------- assignments added from the page (saved in the Sheet like everything else)
 function setupAsnBox(d, f, F){
   const box = $("#asnbox"), msg = $("#a-msg");
+  const stopEdit = () => { EDITING = null; box.reset(); fillUnits(); $("#a-go").textContent = "Add"; $("#a-cancel").hidden = true; };
+  $("#a-cancel").onclick = () => { stopEdit(); msg.textContent = ""; };
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".editbtn"); if (!btn) return;
+    const x = (DATA.deadlines||[]).find(y => y.id === btn.dataset.id); if (!x) return;
+    EDITING = x.id; showTab("deadlines");
+    document.querySelector('.mode[data-m="asn"]').click();
+    const set = (id, v) => { $(id).value = v == null ? "" : v; };
+    set("#a-title", x.title || x.task); set("#a-task", x.title && x.task ? x.task : ""); set("#a-due", /^\d{4}-\d{2}-\d{2}/.test(x.due||"") ? x.due.slice(0,10) : "");
+    set("#a-words", x.words); set("#a-weight", x.weight); set("#a-details", x.details); set("#a-brief", x.brief);
+    $("#a-level").value = x.level ? String(x.level) : "both"; $("#a-unit").value = unitOf(x); $("#a-status").value = x.status || "Not started";
+    $("#a-go").textContent = "Save changes"; $("#a-cancel").hidden = false; msg.textContent = "Editing: " + (x.title || x.task);
+    $("#addmodes").scrollIntoView({behavior:"smooth", block:"start"});
+  });
   const post = async a => {
     const body = new URLSearchParams();
     body.append(F.url, a.brief || (location.href.split("?")[0].split("#")[0] + "#asn" + a.id));
@@ -757,20 +794,38 @@ function setupAsnBox(d, f, F){
     e.preventDefault();
     const v = id => $(id).value.trim();
     const now = Date.now();
-    const a = { id:String(now), v:now, title:v("#a-title"), task:v("#a-task"), due:v("#a-due"), words:v("#a-words"), weight:v("#a-weight"),
+    const a = { id:EDITING || String(now), v:now, title:v("#a-title"), task:v("#a-task"), due:v("#a-due"), words:v("#a-words"), weight:v("#a-weight"),
       level:$("#a-level").value, unit:$("#a-unit").value, status:$("#a-status").value, details:v("#a-details"), brief:v("#a-brief") };
     Object.keys(a).forEach(k => { if (a[k]==="") delete a[k]; });
+    if (EDITING) { const cur = (DATA.deadlines||[]).find(y => y.id === EDITING) || {};   // keep fields the form doesn't have, e.g. module
+      Object.keys(cur).forEach(k => { if (!["id","v","_asn","date","title","task","due","words","weight","level","unit","status","details","brief"].includes(k)) a[k] = cur[k]; }); }
     $("#a-go").disabled = true; msg.textContent = "Saving…";
-    try { await post(a); box.reset(); fillUnits(); msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes."; }
+    try { const was = EDITING; await post(a); stopEdit(); msg.textContent = (was ? "✓ Changes saved." : "✓ Saved.") + " It shows here now; everyone else sees it within about 5 minutes."; }
     catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#a-go").disabled = false;
   });
   // change an added assignment's status from its card
   document.addEventListener("change", async e => {
     const sel = e.target.closest(".stsel"); if (!sel) return;
-    const cur = (DATA.deadlines||[]).find(x => x._asn && x.id === sel.dataset.id); if (!cur) return;
+    const cur = (DATA.deadlines||[]).find(x => x.id === sel.dataset.id); if (!cur) return;
     const {_asn, ...rest} = cur;
     try { await post({...rest, status:sel.value, v:Date.now()}); } catch(err){ sel.value = cur.status; }
+  });
+}
+
+// ---------- status dropdowns (reading, references, quotes) saved in the Sheet like assignment edits
+function setupStatusSel(f, F){
+  document.addEventListener("change", async e => {
+    const sel = e.target.closest(".statsel"); if (!sel) return;
+    const was = [...sel.options].find(o => o.defaultSelected);
+    const stat = { key:sel.dataset.k, v:Date.now(), val:sel.value };
+    const body = new URLSearchParams();
+    body.append(F.url, location.href.split("?")[0].split("#")[0] + "#status"); body.append(F.title, "Status: " + sel.value);
+    body.append(F.type, "reading"); body.append(F.note, "STAT1:" + JSON.stringify(stat)); body.append(F.due, "");
+    sel.disabled = true;
+    try { await fetch(f.action, {method:"POST", mode:"no-cors", body});
+      setPending([...getPending().filter(p => !(p.stat && p.stat.key === stat.key)), {stat, at:Date.now()}]); rebuild(); }
+    catch(err){ sel.value = was ? was.value : sel.value; sel.disabled = false; }
   });
 }
 
@@ -781,7 +836,7 @@ fetch("data.json?v=" + Date.now())
     let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
       `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
-    let sheet = {res:[], src:[], asn:[]};
+    let sheet = {res:[], src:[], asn:[], stat:[]};
     if (/^https:\/\//.test(d.resourcesCsv||"")) {
       try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
     }

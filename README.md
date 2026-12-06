@@ -31,3 +31,9 @@ On the add page (`?add`), open the **📌 Assignment** tab. Fill in the title, d
 - On the add page, assignments added this way have a status drop-down on the card. Change it as you go (Not started, Drafting, Submitted and so on). Everyone else sees the new status within about 5 minutes.
 - Assignments added this way are stored in the Sheet with `ASN1:` at the start of the note. Leave that alone. To delete one, delete its rows in the Sheet (a status change adds a new row with the same id).
 - Assignments you type into `data.json` still work as before.
+
+## Editing assignments
+On the add page (`?add`), every assignment card has a **✏️ Edit** button. It opens the Assignment tab with the details filled in. Change what you need and press **Save changes**. This works for assignments typed into `data.json` too: your edit is saved in the Sheet and takes priority over the file. If you later change that assignment in `data.json`, the Sheet's version still wins until you delete its rows in the Sheet.
+
+## Changing status from the page
+On the add page (`?add`), the small status pills become dropdowns: **Checked / Not checked** on each reference and quote, and **Not got / Got / Started / Skimmed / Read / Key text** on each reading-list book. Pick a new value and it saves straight away. It's stored in the Google Sheet, so it also shows on the normal page for everyone within about 5 minutes. It works on items in `data.json` too, and it's matched on the item's text, so if you reword a reference's text in `data.json` its saved status is lost. Assignments already had their own status dropdown.
