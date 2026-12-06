@@ -1,7 +1,7 @@
 {
   "title": "PGCE PCET",
   "subtitle": "Homework · Deadlines · Reading · References",
-  "updated": "2026-12-01",
+  "updated": "2026-12-06",
   "suggestUrl": "https://docs.google.com/forms/d/e/1FAIpQLSezi8xlz3kfEPC8UdMrj2vTeWM3iP_7uBExM8BBGVFNQgfKkw/viewform",
   "resourcesCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSh-XbRy6gemgeDxkOJXA4bjysDxJmaAJqT5-pHCheDqS97LuZy6cN3ubJf2BIsFe-gsYXlnby-9Ld2/pub?output=csv",
   "addForm": {
@@ -448,5 +448,6 @@
       "source": "Dewey (1933)",
       "idea": "Reflective thinking starts from doubt or a problem and works through it to a reasoned conclusion. The root of later reflective models."
     }
-  ]
+  ],
+  "libraryUrl": "https://heritage.nptcgroup.ac.uk/heritage-online/scripts/Hapi.dll/search2?searchTerm0="
 }

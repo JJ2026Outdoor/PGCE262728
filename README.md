@@ -16,3 +16,6 @@ Open the site with `?add` on the end of the address → paste link → tick 📝
 Edit or delete them in the Google Sheet "PGCE Resources (add) (Responses)".
 
 Missing comma in data.json? The site shows a red box telling you.
+
+## Adding books, journals and references
+Open the site with `?add` on the end, then pick the **Book / journal / reference** tab. Choose the type, fill in the fields and tick **References**, **Reading list**, or both. The site writes the Harvard reference for you. New ones show "check edition" until you move them into `data.json` with `"checked": true`. To remove a mistake, delete its row in the Google Sheet.

@@ -151,6 +151,15 @@
   .addbox[hidden]{display:none}
   .addbox .row{display:flex;gap:8px;flex-wrap:wrap}
   .addbox input,.addbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
+  .addbox [hidden]{display:none!important}
+  .addmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .addmodes[hidden]{display:none}
+  .addmodes .mode{font:inherit;font-weight:900;background:#fff;color:var(--ink,#1f2340);border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+  .addmodes .mode.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .addbox select{background:#fff}
+  .addbox #s-a{flex:3 1 260px}.addbox #s-y{flex:0 1 90px}.addbox #s-kind{flex:1 1 180px}
+  .addbox #s-t,.addbox #s-note{flex:1 1 240px}
+  .addbox #s-extra input{flex:1 1 150px}
   .addbox #add-url{flex:1 1 100%}
   .addbox #add-title{flex:2 1 240px}
   .addbox #add-note{flex:3 1 260px}
@@ -209,6 +218,37 @@
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
+    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button></div>
+    <form class="addbox" id="srcbox" hidden autocomplete="off">
+      <div class="row">
+        <select id="s-kind"><option value="book">📕 Book</option><option value="chapter">📑 Chapter in edited book</option><option value="journal">📰 Journal article</option><option value="web">🌐 Website</option><option value="youtube">🎬 YouTube video</option><option value="report">📋 Report</option><option value="act">⚖️ Act of law</option></select>
+        <input id="s-a" placeholder="Author(s): Surname, A. and Surname, B.">
+        <input id="s-y" placeholder="Year" inputmode="numeric">
+      </div>
+      <div class="row" style="margin-top:8px"><input id="s-t" placeholder="Title" required></div>
+      <div class="row" id="s-extra" style="margin-top:8px">
+        <input id="s-bt" data-k="chapter" placeholder="Book title">
+        <input id="s-eds" data-k="chapter" placeholder="Editor(s), e.g. J.W.R. Peyton (ed.)">
+        <input id="s-jr" data-k="journal" placeholder="Journal name">
+        <input id="s-vol" data-k="journal" placeholder="Volume">
+        <input id="s-iss" data-k="journal" placeholder="Issue">
+        <input id="s-ed" data-k="book chapter" placeholder="Edition, e.g. 3rd">
+        <input id="s-pub" data-k="book chapter report" placeholder="Publisher">
+        <input id="s-pl" data-k="report" placeholder="Place, e.g. London">
+        <input id="s-pp" data-k="journal chapter" placeholder="Pages, e.g. 43-87">
+        <input id="s-ex" data-k="act" placeholder="Citation, e.g. (anaw 2)">
+        <input id="s-url" type="url" data-k="all" placeholder="Link / DOI (optional)">
+        <input id="s-acc" type="date" data-k="web youtube act" title="Date you accessed it">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="hwtick"><input type="checkbox" id="s-ref" checked> 🔖 References</label>
+        <label class="hwtick"><input type="checkbox" id="s-rd"> 📚 Reading list</label>
+        <label class="hwtick" id="s-eb-w" hidden><input type="checkbox" id="s-eb"> 💻 e-book</label>
+        <select id="s-theme" title="Reference theme"></select>
+      </div>
+      <div class="row" style="margin-top:8px"><input id="s-note" placeholder="Note / why it's useful (optional)"><button id="s-go">Add</button></div>
+      <div class="msg" id="s-msg"></div>
+    </form>
     <form class="addbox" id="addbox" hidden autocomplete="off">
       <div class="row"><input id="add-url" type="url" placeholder="📋 Paste a link here…" required></div>
       <div id="add-more" hidden>
@@ -489,12 +529,17 @@ const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
   return ""; };
 function sheetRows(csv){
-  const rows = parseCSV(csv); if (rows.length<2) return [];
+  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[]};
   const h = rows[0].map(x=>x.trim().toLowerCase());
   const col = n => h.indexOf(n);
-  return rows.slice(1).filter(r=>r[col("url")]).map(r => ({
-    set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
-    type: (r[col("type")]||"").toLowerCase(), note: r[col("note")]||"", due: ukDate(r[col("due date")]) }));
+  const out = {res:[], src:[]};
+  rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
+    const note = r[col("note")]||"";
+    if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
+    out.res.push({ set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
+      type: (r[col("type")]||"").toLowerCase(), note, due: ukDate(r[col("due date")]) });
+  });
+  return out;
 }
 const PENDING = "pgce-pending";
 const getPending = () => { try { return JSON.parse(localStorage.getItem(PENDING)||"[]"); } catch(e){ return []; } };
@@ -502,20 +547,57 @@ const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a))
 
 let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
-function mergeAndRender(base, sheet){
-  const known = new Set([...(base.resources||[]), ...sheet].map(r=>r.url));
-  const pending = getPending().filter(p => !known.has(p.url) && Date.now()-p.at < 2*DAY);   // drop once the sheet has caught up
+let BASE = null, SHEET = {res:[], src:[]};
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
+const tidy = x => String(x||"").trim().replace(/\.+$/,"");
+function srcRef(s){
+  const au = String(s.a||"").trim(), y = s.y ? `(${tidy(s.y)})` : "(no date)";
+  const lead = au ? `${au} ${y}` : y;
+  const pp = s.pp ? (/[-–—]/.test(s.pp) ? "pp. " : "p. ") + tidy(s.pp).replace(/\s*[–—]\s*/g,"-") : "";
+  const ed = s.ed ? tidy(s.ed).replace(/\s*edn$/i,"") + " edn. " : "";
+  const avail = s.url ? ` Available at: ${s.url}${s.acc ? ` (Accessed: ${longDate(s.acc)})` : ""}.` : "";
+  const pub = tidy(s.pub);
+  switch (s.k) {
+    case "chapter": { const eds = tidy(s.eds); return `${lead} '${tidy(s.t)}', in ${eds}${eds && !/\(eds?\.?\)/i.test(eds) ? " (ed.)" : ""} *${tidy(s.bt)}*. ${ed}${pub}${pp ? ", " + pp : ""}.${avail}`.replace(/\s+\./g,"."); }
+    case "journal": return `${lead} '${tidy(s.t)}', *${tidy(s.jr)}*${s.vol ? ", " + tidy(s.vol) + (s.iss ? `(${tidy(s.iss)})` : "") : ""}${pp ? ", " + pp : ""}.${avail}`;
+    case "web": case "youtube": return `${lead} *${tidy(s.t)}*.${avail}`;
+    case "report": return `${lead} *${tidy(s.t)}*. ${s.pl ? tidy(s.pl) + ": " : ""}${pub}.${avail}`;
+    case "act": return `*${tidy(s.t)}* ${tidy(s.ex)}.${avail}`.replace(/\s+\./g,".");
+    default: return `${lead} *${tidy(s.t)}*. ${ed}${pub}.${avail}`;
+  }
+}
+function srcShort(s){
+  const au = String(s.a||"");
+  const names = [...au.matchAll(/([^,]+?),\s*(?:[A-Z]\.\s?)+/g)].map(m => m[1].replace(/^\s*(and\s+)?/,"").trim()).filter(Boolean);
+  const who = !names.length ? (au || "") : names.length===1 ? names[0] : names.length===2 ? names.join(" and ") : names[0]+" et al.";
+  return `${who ? who + " " : ""}${s.y ? `(${s.y}) ` : ""}*${tidy(s.t)}*`.trim();
+}
+const libLink = (d, t) => d.libraryUrl ? d.libraryUrl + encodeURIComponent(tidy(t)) : "";
+function srcReading(s, d){
+  return { title: srcShort(s), why: s.note||"", status:"Not got", ebook: !!s.eb,
+           library: s.url && s.k!=="book" && s.k!=="chapter" ? s.url : libLink(d, s.k==="chapter" ? s.bt : s.t) };
+}
+function rebuild(){
+  const known = new Set([...(BASE.resources||[]), ...SHEET.res].map(r=>r.url));
+  const ids = new Set(SHEET.src.map(x=>x.id));
+  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
   setPending(pending);
-  DATA = {...base, resources:[...(base.resources||[]), ...sheet, ...pending]};
+  const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
+  DATA = {...BASE,
+    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src)],
+    reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))],
+    references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||""}))] };
   render(DATA);
 }
+function mergeAndRender(base, sheet){ BASE = base; SHEET = sheet; rebuild(); }
 
 // ---------- hidden paste box: open the site with ?add on the end
 function setupAddBox(d){
   const f = d.addForm || {}, F = f.fields || {};
   if (!/[?&]add\b/.test(location.search) || !/^https:\/\//.test(f.action||"")) return;
   const box=$("#addbox"), url=$("#add-url"), title=$("#add-title"), type=$("#add-type"), msg=$("#add-msg");
-  box.hidden = false;
+  box.hidden = false; $("#addmodes").hidden = false; setupSrcBox(d, f, F);
   const guessType = u => /youtu\.?be|vimeo|ted\.com/.test(u) ? "video" : /spotify|podcast|bbc\.co\.uk\/sounds/.test(u) ? "podcast" : /\.pdf($|\?)/.test(u) ? "reading" : "article";
   url.addEventListener("input", async () => {
     const u = url.value.trim(); if (!/^https?:\/\//.test(u)) return;
@@ -539,11 +621,53 @@ function setupAddBox(d){
     try {
       await fetch(f.action, {method:"POST", mode:"no-cors", body});
       setPending([...getPending(), item]);
-      DATA.resources = [...DATA.resources, item]; render(DATA);
+      rebuild();
       box.reset(); $("#add-more").hidden = true; due.hidden = true; due.required = false;
       msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
     } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#add-go").disabled = false;
+  });
+}
+
+// ---------- book / journal / reference box
+function setupSrcBox(d, f, F){
+  const sb = $("#srcbox"), lb = $("#addbox"), kind = $("#s-kind"), msg = $("#s-msg");
+  const themes = [...new Set((d.references||[]).map(r=>r.theme||"Other"))]; if (!themes.includes("Other")) themes.push("Other");
+  $("#s-theme").innerHTML = themes.map(t=>`<option>${esc(t)}</option>`).join("");
+  const showFields = () => {
+    const k = kind.value;
+    $("#s-extra").querySelectorAll("input").forEach(i => { const ks = (i.dataset.k||"").split(" "); i.hidden = !(ks.includes("all") || ks.includes(k)); });
+    $("#s-eb-w").hidden = !["book","chapter"].includes(k);
+    if (["web","youtube","act"].includes(k) && !$("#s-acc").value) $("#s-acc").value = new Date().toISOString().slice(0,10);
+    $("#s-url").required = ["web","youtube","act"].includes(k);
+    $("#s-a").placeholder = k==="web"||k==="act" ? "Author or organisation" : k==="youtube" ? "Channel or presenter" : "Author(s): Surname, A. and Surname, B.";
+  };
+  kind.addEventListener("change", showFields); showFields();
+  $("#addmodes").onclick = e => { const b = e.target.closest(".mode"); if (!b) return;
+    document.querySelectorAll(".addmodes .mode").forEach(x => x.classList.toggle("on", x===b));
+    sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m === "src"; };
+  sb.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!$("#s-ref").checked && !$("#s-rd").checked) { msg.textContent = "Tick References, Reading list, or both."; return; }
+    const v = id => $(id).value.trim();
+    const src = { id:String(Date.now()), k:kind.value, a:v("#s-a"), y:v("#s-y"), t:v("#s-t"), bt:v("#s-bt"), eds:v("#s-eds"), jr:v("#s-jr"), vol:v("#s-vol"), iss:v("#s-iss"),
+      ed:v("#s-ed"), pub:v("#s-pub"), pl:v("#s-pl"), pp:v("#s-pp"), ex:v("#s-ex"), url:v("#s-url"), acc:v("#s-acc"),
+      ref:$("#s-ref").checked, rd:$("#s-rd").checked, eb:$("#s-eb").checked, theme:v("#s-theme"), note:v("#s-note") };
+    Object.keys(src).forEach(k => { if (src[k]==="" || src[k]===false) delete src[k]; });
+    if (!["web","youtube","act"].includes(src.k)) delete src.acc;
+    if (src.k!=="book" && src.k!=="chapter") delete src.eb;
+    const body = new URLSearchParams();
+    body.append(F.url, src.url || libLink(d, src.k==="chapter" ? src.bt : src.t) || (location.href.split("?")[0].split("#")[0] + "#src" + src.id));
+    body.append(F.title, src.t); body.append(F.type, "reading"); body.append(F.note, "SRC1:" + JSON.stringify(src)); body.append(F.due, "");
+    $("#s-go").disabled = true; msg.textContent = "Saving…";
+    try {
+      await fetch(f.action, {method:"POST", mode:"no-cors", body});
+      setPending([...getPending(), {src, at:Date.now()}]);
+      rebuild();
+      sb.reset(); showFields();
+      msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
+    } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
+    $("#s-go").disabled = false;
   });
 }
 
@@ -554,7 +678,7 @@ fetch("data.json?v=" + Date.now())
     let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
       `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
-    let sheet = [];
+    let sheet = {res:[], src:[]};
     if (/^https:\/\//.test(d.resourcesCsv||"")) {
       try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
     }
