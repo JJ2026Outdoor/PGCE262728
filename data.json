@@ -113,6 +113,12 @@
       "status": "Not got",
       "library": "https://heritage.nptcgroup.ac.uk/heritage-online/scripts/Hapi.dll/search2?searchTerm0=teaching%20in%20lifelong%20learning%20Avis",
       "ebook": true
+    },
+    {
+      "title": "Crichton, Valdera Gil and Hadfield (2021) *Reflections on peer microteaching*",
+      "why": "Peer microteaching and reflection (Brookfield's lenses); relevant to the Microteach assessment",
+      "status": "Got",
+      "library": "http://eprints.gla.ac.uk/234451/"
     }
   ],
   "references": [
@@ -379,6 +385,12 @@
       "checked": false,
       "ref": "Avis, J., Fisher, R. and Thompson, R. (eds) (2019) *Teaching in lifelong learning: a guide to theory and practice*. 3rd edn. Open University Press.",
       "note": "PCET theory and practice"
+    },
+    {
+      "theme": "Core theory",
+      "checked": true,
+      "ref": "Crichton, H., Valdera Gil, F. and Hadfield, C. (2021) 'Reflections on peer microteaching: raising questions about theory informed practice', *Reflective Practice*, 22(3), pp. 345-362. Available at: https://doi.org/10.1080/14623943.2021.1892621 (Accessed: 6 December 2026).",
+      "note": "Peer microteaching; reflection using Brookfield's four lenses"
     }
   ],
   "quotes": [
