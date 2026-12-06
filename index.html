@@ -75,7 +75,7 @@
   .book .t{font-weight:900}
   .fmt .fh{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--violet);margin-top:6px}
   .fmt small{color:var(--muted);font-weight:600}
-  .book .lib{display:inline-block;margin-top:8px;font-weight:900;font-size:13px;color:var(--teal);background:#e3f8f5;text-decoration:none;padding:5px 12px;border-radius:999px}
+  .book .lib,.ref .lib{display:inline-block;margin-top:8px;font-weight:900;font-size:13px;color:var(--teal);background:#e3f8f5;text-decoration:none;padding:5px 12px;border-radius:999px}
   .book .lib:hover{background:#cdf1eb}
   .book .w{color:var(--muted);font-size:14px;font-weight:600}
 
@@ -151,6 +151,7 @@
   .addbox[hidden]{display:none}
   .addbox .row{display:flex;gap:8px;flex-wrap:wrap}
   .addbox input,.addbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
+  .ref a{color:var(--violet);font-weight:700;word-break:break-all}
   .addbox [hidden]{display:none!important}
   .addmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .addmodes[hidden]{display:none}
@@ -211,6 +212,7 @@
 
 <nav id="nav">
   <button data-tab="deadlines" style="--c:var(--coral)">🏠 Home</button>
+  <button data-tab="units" style="--c:var(--blue)">🎓 Units</button>
   <button data-tab="reading" style="--c:var(--teal)">📚 Reading</button>
   <button data-tab="references" style="--c:var(--violet)">🔖 References</button>
   <button data-tab="quotes" style="--c:var(--orange)">💬 Quotes &amp; ideas</button>
@@ -245,6 +247,7 @@
         <label class="hwtick"><input type="checkbox" id="s-rd"> 📚 Reading list</label>
         <label class="hwtick" id="s-eb-w" hidden><input type="checkbox" id="s-eb"> 💻 e-book</label>
         <select id="s-theme" title="Reference theme"></select>
+        <select id="s-unit" title="Unit"></select>
       </div>
       <div class="row" style="margin-top:8px"><input id="s-note" placeholder="Note / why it's useful (optional)"><button id="s-go">Add</button></div>
       <div class="msg" id="s-msg"></div>
@@ -258,6 +261,7 @@
         </div>
         <div class="row" style="margin-top:8px">
           <input id="add-note" placeholder="Note (optional)">
+          <select id="add-unit" title="Unit"></select>
           <label class="hwtick"><input type="checkbox" id="add-hw"> 📝 Homework</label>
           <input id="add-due" type="date" title="Due date" hidden>
           <button id="add-go">Add</button>
@@ -285,6 +289,11 @@
     <h2><span class="dot"></span>Assignments</h2>
     <div class="tools" id="lvl" hidden></div>
     <div class="grid" id="dl-list"></div>
+  </section>
+
+  <section id="units" style="--c:var(--blue)">
+    <div class="tools" id="unit-chips"></div>
+    <div id="unit-body"></div>
   </section>
 
   <section id="reading" style="--c:var(--teal)">
@@ -340,6 +349,12 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = s => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");     // *italics*
+const linkify = h => h.replace(/https?:\/\/[^\s<]+/g, m => { const t = (m.match(/[.,;)]+$/)||[""])[0]; const u = t ? m.slice(0,-t.length) : m;
+  return `<a href="${u}" target="_blank" rel="noopener">${u}</a>${t}`; });
+const unitOf = x => String(x && x.unit != null && x.unit !== "" ? x.unit : "1");      // untagged = Unit 1
+const inUnit = (x, u) => unitOf(x) === "all" || unitOf(x) === String(u);
+const unitList = d => (d.units && d.units.length ? d.units : [1,2,3,4,5,6].map(n => ({id:String(n), name:"Unit "+n}))).map(u => ({id:String(u.id), name:u.name || ("Unit "+u.id)}));
+let UNIT = (() => { try { return localStorage.getItem("pgce-unit") || "1"; } catch(e){ return "1"; } })();
 const plain = s => String(s ?? "").replace(/\*(.+?)\*/g, "$1");
 const DAY = 86400000;
 const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
@@ -368,7 +383,7 @@ function render(d){
   $("#lvl").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; LEVEL=b.dataset.l; try{localStorage.setItem("pgce-level",LEVEL);}catch(err){} render(DATA); };
   const dls = (d.deadlines||[]).filter(x => LEVEL==="All" || !x.level || x.level==="both" || String(x.level)===LEVEL).map(x => ({...x, date: x.due ? new Date(x.due) : null}))
     .sort((a,b) => (isDone(a.status)-isDone(b.status)) || ((a.date||Infinity)-(b.date||Infinity)));
-  $("#dl-list").innerHTML = dls.length ? dls.map(x => {
+  const dlCard = x => {
     let cls="grey", big="—", small="no date";
     if (x.date && !isNaN(x.date)) {
       const n = Math.round((x.date - today())/DAY);
@@ -386,7 +401,8 @@ function render(d){
         ${x.brief && (/^https?:\/\//.test(x.brief) || !/:/.test(x.brief)) ? `<a class="brief" href="${esc(x.brief)}" target="_blank" rel="noopener">📄 What's required →</a>` : ""}</div>
       ${statusPill(x.status)}
     </div>`;
-  }).join("") : `<div class="empty">No deadlines yet</div>`;
+  };
+  $("#dl-list").innerHTML = dls.length ? dls.map(dlCard).join("") : `<div class="empty">No deadlines yet</div>`;
 
   // ---------- homework & resources
   const TYPES = {
@@ -454,43 +470,68 @@ function render(d){
 
   // ---------- reading
   const rd = d.reading||[];
-  $("#read-list").innerHTML = rd.length ? rd.map(b => `<div class="card book" style="--c:var(--teal)">
+  const readCard = b => `<div class="card book" style="--c:var(--teal)">
       <div><div class="t">${fmt(b.title)}</div><div class="w">${esc(b.why||"")}</div>
-        ${/^https?:\/\//.test(b.library||"") ? `<a class="lib" href="${esc(b.library)}" target="_blank" rel="noopener">📚 Library${b.ebook?" · e-book":""} →</a>` : ""}</div>${statusPill(b.status)}</div>`).join("")
-    : `<div class="empty">No books yet</div>`;
+        ${/^https?:\/\//.test(b.library||"") ? `<a class="lib" href="${esc(b.library)}" target="_blank" rel="noopener">📚 Library${b.ebook?" · e-book":""} →</a>` : ""}</div>${statusPill(b.status)}</div>`;
+  $("#read-list").innerHTML = rd.length ? rd.map(readCard).join("") : `<div class="empty">No books yet</div>`;
 
   // ---------- references
   const refs = d.references||[];
+  const libFor = r => {   // held in the library? borrow the link from the matching reading-list card
+    const sur = (String(r.ref).match(/^[^,(]+/)||[""])[0].trim().toLowerCase(), yr = (String(r.ref).match(/\((\d{4})\)/)||[])[1];
+    if (!sur || !yr || !d.libraryUrl) return "";
+    const m = (d.reading||[]).find(b => String(b.library||"").startsWith(d.libraryUrl) && String(b.title).toLowerCase().startsWith(sur) && String(b.title).includes("("+yr+")"));
+    return m ? m.library : "";
+  };
   const themes = [...new Set(refs.map(r=>r.theme||"Other"))];
   let active = "All";
   const drawFilters = () => $("#filters").innerHTML = ["All",...themes].map(t=>`<button class="filter ${t===active?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  const refCard = r => `<div class="card ref" style="--c:var(--violet)">
+        <div><div class="r">${linkify(fmt(r.ref))}<span class="tag ${r.checked?"y":"n"}">${r.checked?"✓ checked":"check edition"}</span></div>
+        ${r.note?`<div class="n">${esc(r.note)}</div>`:""}
+        ${libFor(r) ? `<a class="lib" href="${esc(libFor(r))}" target="_blank" rel="noopener">📚 Library →</a>` : ""}</div>
+        <button class="copy" data-copy="${esc(plain(r.ref))}">Copy</button></div>`;
   const drawRefs = () => {
     const q = $("#search").value.trim().toLowerCase();
     const list = refs.filter(r => (active==="All"||(r.theme||"Other")===active) && (!q || (plain(r.ref)+" "+(r.note||"")+" "+(r.theme||"")).toLowerCase().includes(q)));
     if (!list.length){ $("#ref-list").innerHTML = `<div class="empty">No matches</div>`; return; }
     const groups = {}; list.forEach(r => (groups[r.theme||"Other"] ||= []).push(r));
     $("#ref-list").innerHTML = Object.entries(groups).map(([t,rs]) => `<div class="theme-h">${esc(t)}</div><div class="grid">${
-      rs.map(r => `<div class="card ref" style="--c:var(--violet)">
-        <div><div class="r">${fmt(r.ref)}<span class="tag ${r.checked?"y":"n"}">${r.checked?"✓ checked":"check edition"}</span></div>
-        ${r.note?`<div class="n">${esc(r.note)}</div>`:""}</div>
-        <button class="copy" data-copy="${esc(plain(r.ref))}">Copy</button></div>`).join("")}</div>`).join("");
+      rs.map(refCard).join("")}</div>`).join("");
   };
   $("#filters").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; active=b.dataset.t; drawFilters(); drawRefs(); };
   $("#search").oninput = drawRefs;
-  $("#ref-list").onclick = e => { const b=e.target.closest(".copy"); if(!b) return;
+  const copyClick = e => { const b=e.target.closest(".copy"); if(!b) return;
     navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent="Copied ✓"; b.classList.add("ok"); setTimeout(()=>{b.textContent="Copy"; b.classList.remove("ok");},1400); }); };
+  $("#ref-list").onclick = copyClick; $("#unit-body").onclick = copyClick;
   drawFilters(); drawRefs();
 
   // ---------- quotes + ideas
   if (/^https:\/\//.test(d.suggestUrl||"")) { $("#suggest").href = d.suggestUrl; $("#suggest").hidden = false; }
   const qs = d.quotes||[];
-  $("#quote-list").innerHTML = qs.length ? qs.map(q => `<div class="card" style="--c:var(--orange)">
+  const quoteCard = q => `<div class="card" style="--c:var(--orange)">
       <div class="q">“${esc(q.text)}”</div>
-      <div class="q-src">${esc(q.source)}${q.page?", "+esc(q.page):""}<span class="tag ${q.checked?"y":"n"}">${q.checked?"✓ page checked":"check page"}</span></div></div>`).join("")
-    : `<div class="empty">No quotes yet</div>`;
+      <div class="q-src">${esc(q.source)}${q.page?", "+esc(q.page):""}<span class="tag ${q.checked?"y":"n"}">${q.checked?"✓ page checked":"check page"}</span></div></div>`;
+  $("#quote-list").innerHTML = qs.length ? qs.map(quoteCard).join("") : `<div class="empty">No quotes yet</div>`;
   const ids = d.ideas||[];
-  $("#idea-list").innerHTML = ids.length ? ids.map(i => `<div class="card idea" style="--c:var(--yellow)"><span class="s">${esc(i.source)}</span> — ${esc(i.idea)}</div>`).join("")
-    : `<div class="empty">No ideas yet</div>`;
+  const ideaCard = i => `<div class="card idea" style="--c:var(--yellow)"><span class="s">${esc(i.source)}</span> — ${esc(i.idea)}</div>`;
+  $("#idea-list").innerHTML = ids.length ? ids.map(ideaCard).join("") : `<div class="empty">No ideas yet</div>`;
+
+  // ---------- units tab: everything for one unit (items tagged "all" show in every unit)
+  const UL = unitList(d);
+  if (!UL.some(u => u.id === UNIT)) UNIT = UL[0].id;
+  const allDls = (d.deadlines||[]).map(x => ({...x, date: x.due ? new Date(x.due) : null}));
+  const unitCount = u => [allDls, res, rd, refs, qs, ids].reduce((n,a) => n + a.filter(x => inUnit(x,u)).length, 0);
+  $("#unit-chips").innerHTML = UL.map(u => `<button class="filter ${u.id===UNIT?"on":""}" data-u="${esc(u.id)}">${esc(u.name)} <small>${unitCount(u.id)}</small></button>`).join("");
+  $("#unit-chips").onclick = e => { const b = e.target.closest(".filter"); if(!b) return; UNIT = b.dataset.u; try{localStorage.setItem("pgce-unit",UNIT);}catch(err){} render(DATA); };
+  const U = x => inUnit(x, UNIT);
+  const uDl = allDls.filter(U).sort((a,b) => (isDone(a.status)-isDone(b.status)) || ((a.date||Infinity)-(b.date||Infinity)));
+  const uHw = [...now.filter(U), ...old.filter(U)], uRes = lib.filter(U);
+  const sec = (title, col, items, card, wrap) => items.length ? `<h2><span class="dot" style="background:${col}"></span>${title}</h2><div class="${wrap||"grid"}">${items.map(card).join("")}</div>` : "";
+  $("#unit-body").innerHTML = sec("Assignments","var(--coral)",uDl,dlCard) + sec("Homework","var(--teal)",uHw,resCard,"res-grid") + sec("Resources","var(--violet)",uRes,resCard,"res-grid")
+    + sec("Reading list","var(--teal)",rd.filter(U),readCard) + sec("References","var(--violet)",refs.filter(U),refCard)
+    + sec("Quotes","var(--orange)",qs.filter(U),quoteCard) + sec("Key ideas","var(--yellow)",ids.filter(U),ideaCard)
+    || `<div class="empty">Nothing added to this unit yet</div>`;
 
   // ---------- hero stats
   const upcoming = dls.filter(x => x.date && !isNaN(x.date) && !isDone(x.status) && x.date >= today());
@@ -536,8 +577,9 @@ function sheetRows(csv){
   rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
     const note = r[col("note")]||"";
     if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
+    const um = note.match(/^\[U(\w+)\]\s?/);
     out.res.push({ set: ukDate(r[col("timestamp")]), url: r[col("url")], title: r[col("title")] || r[col("url")],
-      type: (r[col("type")]||"").toLowerCase(), note, due: ukDate(r[col("due date")]) });
+      type: (r[col("type")]||"").toLowerCase(), note: um ? note.slice(um[0].length) : note, unit: um ? um[1] : undefined, due: ukDate(r[col("due date")]) });
   });
   return out;
 }
@@ -575,7 +617,7 @@ function srcShort(s){
 }
 const libLink = (d, t) => d.libraryUrl ? d.libraryUrl + encodeURIComponent(tidy(t)) : "";
 function srcReading(s, d){
-  return { title: srcShort(s), why: s.note||"", status:"Not got", ebook: !!s.eb,
+  return { title: srcShort(s), why: s.note||"", status:"Not got", ebook: !!s.eb, unit: s.unit,
            library: s.url && s.k!=="book" && s.k!=="chapter" ? s.url : libLink(d, s.k==="chapter" ? s.bt : s.t) };
 }
 function rebuild(){
@@ -587,17 +629,23 @@ function rebuild(){
   DATA = {...BASE,
     resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src)],
     reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))],
-    references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||""}))] };
+    references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))] };
   render(DATA);
 }
 function mergeAndRender(base, sheet){ BASE = base; SHEET = sheet; rebuild(); }
+
+function fillUnits(){
+  const UL = unitList(BASE || {});
+  ["#add-unit","#s-unit"].forEach(id => { const el = $(id); if (!el) return;
+    el.innerHTML = UL.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("") + `<option value="all">All units</option>`; el.value = UNIT; });
+}
 
 // ---------- hidden paste box: open the site with ?add on the end
 function setupAddBox(d){
   const f = d.addForm || {}, F = f.fields || {};
   if (!/[?&]add\b/.test(location.search) || !/^https:\/\//.test(f.action||"")) return;
   const box=$("#addbox"), url=$("#add-url"), title=$("#add-title"), type=$("#add-type"), msg=$("#add-msg");
-  box.hidden = false; $("#addmodes").hidden = false; setupSrcBox(d, f, F);
+  box.hidden = false; $("#addmodes").hidden = false; fillUnits(); setupSrcBox(d, f, F);
   const guessType = u => /youtu\.?be|vimeo|ted\.com/.test(u) ? "video" : /spotify|podcast|bbc\.co\.uk\/sounds/.test(u) ? "podcast" : /\.pdf($|\?)/.test(u) ? "reading" : "article";
   url.addEventListener("input", async () => {
     const u = url.value.trim(); if (!/^https?:\/\//.test(u)) return;
@@ -611,18 +659,18 @@ function setupAddBox(d){
   hwTick.addEventListener("change", () => { due.hidden = !hwTick.checked; due.required = hwTick.checked; if (hwTick.checked) due.focus(); else due.value = ""; });
   box.addEventListener("submit", async e => {
     e.preventDefault();
-    const item = { url:url.value.trim(), title:title.value.trim(), type:type.value, note:$("#add-note").value.trim(),
+    const item = { url:url.value.trim(), title:title.value.trim(), type:type.value, note:$("#add-note").value.trim(), unit:$("#add-unit").value,
                    due:$("#add-hw").checked ? $("#add-due").value : "", homework:$("#add-hw").checked,
                    set:new Date().toISOString().slice(0,10), at:Date.now() };
     const body = new URLSearchParams();
     body.append(F.url,item.url); body.append(F.title,item.title); body.append(F.type,item.type);
-    body.append(F.note,item.note); body.append(F.due,item.due);
+    body.append(F.note,"[U"+item.unit+"] "+item.note); body.append(F.due,item.due);
     $("#add-go").disabled = true; msg.textContent = "Saving…";
     try {
       await fetch(f.action, {method:"POST", mode:"no-cors", body});
       setPending([...getPending(), item]);
       rebuild();
-      box.reset(); $("#add-more").hidden = true; due.hidden = true; due.required = false;
+      box.reset(); fillUnits(); $("#add-more").hidden = true; due.hidden = true; due.required = false;
       msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
     } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#add-go").disabled = false;
@@ -652,7 +700,7 @@ function setupSrcBox(d, f, F){
     const v = id => $(id).value.trim();
     const src = { id:String(Date.now()), k:kind.value, a:v("#s-a"), y:v("#s-y"), t:v("#s-t"), bt:v("#s-bt"), eds:v("#s-eds"), jr:v("#s-jr"), vol:v("#s-vol"), iss:v("#s-iss"),
       ed:v("#s-ed"), pub:v("#s-pub"), pl:v("#s-pl"), pp:v("#s-pp"), ex:v("#s-ex"), url:v("#s-url"), acc:v("#s-acc"),
-      ref:$("#s-ref").checked, rd:$("#s-rd").checked, eb:$("#s-eb").checked, theme:v("#s-theme"), note:v("#s-note") };
+      ref:$("#s-ref").checked, rd:$("#s-rd").checked, eb:$("#s-eb").checked, theme:v("#s-theme"), unit:v("#s-unit"), note:v("#s-note") };
     Object.keys(src).forEach(k => { if (src[k]==="" || src[k]===false) delete src[k]; });
     if (!["web","youtube","act"].includes(src.k)) delete src.acc;
     if (src.k!=="book" && src.k!=="chapter") delete src.eb;
@@ -664,7 +712,7 @@ function setupSrcBox(d, f, F){
       await fetch(f.action, {method:"POST", mode:"no-cors", body});
       setPending([...getPending(), {src, at:Date.now()}]);
       rebuild();
-      sb.reset(); showFields();
+      sb.reset(); showFields(); fillUnits();
       msg.textContent = "✓ Saved. It shows here now; everyone else sees it within about 5 minutes.";
     } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#s-go").disabled = false;
