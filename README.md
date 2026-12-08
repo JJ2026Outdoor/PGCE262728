@@ -37,3 +37,12 @@ On the add page (`?add`), every assignment card has a **✏️ Edit** button. It
 
 ## Changing status from the page
 On the add page (`?add`), the small status pills become dropdowns: **Checked / Not checked** on each reference and quote, and **Not got / Got / Started / Skimmed / Read / Key text** on each reading-list book. Pick a new value and it saves straight away. It's stored in the Google Sheet, so it also shows on the normal page for everyone within about 5 minutes. It works on items in `data.json` too, and it's matched on the item's text, so if you reword a reference's text in `data.json` its saved status is lost. Assignments already had their own status dropdown.
+
+## News (Home page)
+Anyone can post a short news item or comment on the Home page (name optional, 500 characters, one post every 30 seconds). It's saved in the Google Sheet, so everyone sees it within about 5 minutes; the person who posted sees it straight away. On the add page (`?add`) each news item has **✏️ Edit** and **🗑 Delete** (tap Delete twice to confirm). Edits and deletes are saved as new rows in the Sheet, and the newest row for an item wins.
+
+Things to know:
+- `?add` is a hidden address, not a password, so anyone who knows it could edit or delete news.
+- Anyone who can find the form address in `data.json` can post to the Sheet directly, bypassing the page. Spam is limited, not prevented.
+- Delete only hides an item on the site. The row stays in the Sheet (and in its published data) until you delete that row in the Sheet yourself.
+- Everything posted is public. Don't leave names, phone numbers or other personal details in the Sheet.

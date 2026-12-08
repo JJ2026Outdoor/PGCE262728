@@ -165,6 +165,13 @@
   .addmodes .mode{font:inherit;font-weight:900;background:#fff;color:var(--ink,#1f2340);border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
   .addmodes .mode.on{background:var(--teal);color:#fff;border-color:var(--teal)}
   .addbox select{background:#fff}
+  .addbox textarea,.news textarea,.news input{font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0;resize:vertical}
+  .addbox #n-name{flex:1 1 140px}.addbox #n-text{flex:4 1 300px}
+  .news{margin-bottom:10px}.news .nh{font-size:14px;color:var(--muted);font-weight:800;margin-bottom:4px}.news .nh b{color:var(--ink)}
+  .news .nt{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+  .news .nadm{display:flex;gap:8px}.news.edit .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.news.edit input{flex:1 1 140px}.news.edit textarea{flex:4 1 300px}
+  .editbtn.warn{background:var(--red-bg);color:#c0243a;border-color:#c0243a}
+  #news-more{margin:4px 0 10px}
   .addbox #s-a{flex:3 1 260px}.addbox #s-y{flex:0 1 90px}.addbox #s-kind{flex:1 1 180px}
   .addbox #s-t,.addbox #s-note{flex:1 1 240px}
   .addbox #s-extra input{flex:1 1 150px}
@@ -292,6 +299,18 @@
       </div>
       <div class="msg" id="add-msg"></div>
     </form>
+    <h2><span class="dot" style="background:var(--orange)"></span>📰 News</h2>
+    <form class="addbox" id="newsform" hidden autocomplete="off">
+      <div class="row">
+        <input id="n-name" placeholder="Your name (optional)" maxlength="40">
+        <textarea id="n-text" placeholder="Share some news or a comment…" maxlength="500" rows="2" required></textarea>
+        <input id="n-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <button id="n-go">Post</button>
+      </div>
+      <div class="msg" id="n-msg"></div>
+    </form>
+    <div id="news-list"></div>
+    <button class="filter" id="news-more" hidden>Show more</button>
     <h2><span class="dot" style="background:var(--teal)"></span>Homework</h2>
     <div class="res-grid" id="res-now"></div>
     <details class="res-old" id="res-old-wrap" hidden>
@@ -497,6 +516,17 @@ function render(d){
   $("#cal-today").onclick = () => { view = new Date(t0.getFullYear(), t0.getMonth(), 1); drawCal(); };
   drawCal();
 
+  // ---------- news
+  const nws = d.news||[];
+  const nwhen = t => t ? new Date(+t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+  const newsCard = n => ADD && NEWS_EDIT === n.id
+    ? `<div class="card news edit" style="--c:var(--orange)" data-id="${esc(n.id)}"><div class="row"><input class="n-ename" value="${esc(n.name)}" maxlength="40" placeholder="Name"><textarea class="n-etext" maxlength="500" rows="3">${esc(n.text)}</textarea></div>
+        <div class="nadm"><button class="editbtn newssave" data-id="${esc(n.id)}">💾 Save</button><button class="editbtn newscancel">Cancel</button></div></div>`
+    : `<div class="card news" style="--c:var(--orange)"><div class="nh"><b>${esc(n.name||"Anonymous")}</b> · ${nwhen(n.at)}${n.ed?" · edited":""}</div><div class="nt">${esc(n.text)}</div>
+        ${ADD ? `<div class="nadm"><button class="editbtn newsedit" data-id="${esc(n.id)}">✏️ Edit</button><button class="editbtn newsdel ${NEWS_DEL===n.id?"warn":""}" data-id="${esc(n.id)}">${NEWS_DEL===n.id?"Tap again to delete":"🗑 Delete"}</button></div>` : ""}</div>`;
+  $("#news-list").innerHTML = nws.length ? nws.slice(0, NEWS_SHOW).map(newsCard).join("") : `<div class="empty">No news yet. Be the first to post</div>`;
+  $("#news-more").hidden = nws.length <= NEWS_SHOW;
+
   // ---------- reading
   const rd = d.reading||[];
   const readCard = b => `<div class="card book" style="--c:var(--teal)">
@@ -599,13 +629,14 @@ const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
   return ""; };
 function sheetRows(csv){
-  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[], stat:[]};
+  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[], stat:[], news:[]};
   const h = rows[0].map(x=>x.trim().toLowerCase());
   const col = n => h.indexOf(n);
-  const out = {res:[], src:[], asn:[], stat:[]};
+  const out = {res:[], src:[], asn:[], stat:[], news:[]};
   rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
     const note = r[col("note")]||"";
     if (note.startsWith("ASN1:")) { try { out.asn.push(JSON.parse(note.slice(5))); return; } catch(e){} }
+    if (note.startsWith("NEWS1:")) { try { out.news.push(JSON.parse(note.slice(6))); return; } catch(e){} }
     if (note.startsWith("STAT1:")) { try { out.stat.push(JSON.parse(note.slice(6))); return; } catch(e){} }
     if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
     const um = note.match(/^\[U(\w+)\]\s?/);
@@ -620,9 +651,9 @@ const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a))
 
 let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
-let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[]};
+let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[], news:[]};
 const ADD = /[?&]add\b/.test(location.search);
-let EDITING = null;
+let EDITING = null, NEWS_EDIT = null, NEWS_DEL = null, NEWS_SHOW = 10;
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
 const tidy = x => String(x||"").trim().replace(/\.+$/,"");
@@ -657,12 +688,17 @@ function rebuild(){
   const known = new Set([...(BASE.resources||[]), ...SHEET.res].map(r=>r.url));
   const ids = new Set(SHEET.src.map(x=>x.id));
   const sheetV = {}; SHEET.asn.forEach(a => sheetV[a.id] = Math.max(sheetV[a.id]||0, a.v||0));
+  const newsV = {}; (SHEET.news||[]).forEach(a => newsV[a.id] = Math.max(newsV[a.id]||0, a.v||0));
   const statV = {}; (SHEET.stat||[]).forEach(a => statV[a.key] = Math.max(statV[a.key]||0, a.v||0));
-  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.stat ? (statV[p.stat.key]||0) < (p.stat.v||0) : p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
+  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.news ? (newsV[p.news.id]||0) < (p.news.v||0) : p.stat ? (statV[p.stat.key]||0) < (p.stat.v||0) : p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
   const asnMap = {}; [...SHEET.asn, ...pending.filter(p=>p.asn).map(p=>p.asn)].forEach(a => { if (!asnMap[a.id] || (a.v||0) >= (asnMap[a.id].v||0)) asnMap[a.id] = a; });
   setPending(pending);
   const sv = {}; [...(SHEET.stat||[]), ...pending.filter(p=>p.stat).map(p=>p.stat)].forEach(a => { if (!sv[a.key] || (a.v||0) >= (sv[a.key].v||0)) sv[a.key] = a; });
   const withStat = (kind, text, o, f) => { const k = statKey(kind, text); return {...o, _k:k, ...(sv[k] ? f(sv[k].val) : {})}; };
+  const nm = {}; [...(SHEET.news||[]), ...pending.filter(p=>p.news).map(p=>p.news)].forEach(a => { if (a && a.id && (!nm[a.id] || (a.v||0) >= (nm[a.id].v||0))) nm[a.id] = a; });
+  const news = Object.values(nm).filter(a => !a.del && String(a.text||"").trim())
+    .map(a => ({...a, id:String(a.id), name:String(a.name||"").slice(0,40), text:String(a.text).slice(0,500), at:+a.at||+a.id||0}))
+    .sort((a,b) => b.at - a.at);
   const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
   DATA = {...BASE,
     deadlines: (() => {
@@ -671,9 +707,10 @@ function rebuild(){
       return [...base.map(x => asnMap[x.id] ? {...asnMap[x.id], _asn:true} : x),
               ...Object.values(asnMap).filter(a => !baseIds.has(a.id)).map(a => ({...a, _asn:true}))];
     })(),
-    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat)],
+    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat && !p.news)],
     reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))].map(b => withStat("read", plain(b.title), b, v => ({status:v}))),
     references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))].map(r => withStat("ref", plain(r.ref), r, v => ({checked:v==="Checked"}))),
+    news,
     quotes: (BASE.quotes||[]).map(q => withStat("quote", q.text, q, v => ({checked:v==="Checked"}))) };
   render(DATA);
 }
@@ -813,6 +850,54 @@ function setupAsnBox(d, f, F){
   });
 }
 
+// ---------- news: anyone can post; ?add can edit and delete (saved in the Sheet like everything else)
+function setupNews(d){
+  const f = d.addForm || {}, F = f.fields || {};
+  if (!/^https:\/\//.test(f.action||"")) return;
+  $("#newsform").hidden = false;
+  const post = async n => {
+    const body = new URLSearchParams();
+    body.append(F.url, location.href.split("?")[0].split("#")[0] + "#news" + n.id); body.append(F.title, "News");
+    body.append(F.type, "reading"); body.append(F.note, "NEWS1:" + JSON.stringify(n)); body.append(F.due, "");
+    await fetch(f.action, {method:"POST", mode:"no-cors", body});
+    setPending([...getPending().filter(p => !(p.news && p.news.id === n.id)), {news:n, at:Date.now()}]);
+    rebuild();
+  };
+  $("#newsform").addEventListener("submit", async e => {
+    e.preventDefault(); const msg = $("#n-msg");
+    if ($("#n-hp").value) return;                                   // bots fill the hidden box
+    const text = $("#n-text").value.trim(); if (!text) return;
+    let last = 0; try { last = +localStorage.getItem("pgce-news-last") || 0; } catch(err){}
+    if (Date.now() - last < 30000) { msg.textContent = "Please wait a few seconds before posting again."; return; }
+    const now = Date.now(), n = { id:String(now), v:now, at:now, name:$("#n-name").value.trim().slice(0,40), text:text.slice(0,500) };
+    $("#n-go").disabled = true; msg.textContent = "Posting…";
+    try { await post(n); try { localStorage.setItem("pgce-news-last", String(now)); } catch(err){}
+      $("#n-text").value = ""; msg.textContent = "✓ Posted. It shows here now; everyone else sees it within about 5 minutes."; }
+    catch(err){ msg.textContent = "⚠️ Couldn't post. Check your connection and try again."; }
+    $("#n-go").disabled = false;
+  });
+  $("#news-more").onclick = () => { NEWS_SHOW += 10; render(DATA); };
+  let delTimer;
+  document.addEventListener("click", async e => {
+    if (!ADD) return;
+    const b = e.target.closest(".newsedit, .newsdel, .newssave, .newscancel"); if (!b) return;
+    const cur = (DATA.news||[]).find(x => x.id === b.dataset.id);
+    if (b.classList.contains("newsedit")) { NEWS_EDIT = b.dataset.id; NEWS_DEL = null; render(DATA); }
+    else if (b.classList.contains("newscancel")) { NEWS_EDIT = null; render(DATA); }
+    else if (b.classList.contains("newssave") && cur) {
+      const card = b.closest(".news"), text = card.querySelector(".n-etext").value.trim(); if (!text) return;
+      NEWS_EDIT = null;
+      try { await post({...cur, name:card.querySelector(".n-ename").value.trim().slice(0,40), text:text.slice(0,500), ed:1, v:Date.now()}); } catch(err){ render(DATA); }
+    }
+    else if (b.classList.contains("newsdel") && cur) {
+      clearTimeout(delTimer);
+      if (NEWS_DEL !== cur.id) { NEWS_DEL = cur.id; render(DATA); delTimer = setTimeout(() => { NEWS_DEL = null; render(DATA); }, 4000); return; }
+      NEWS_DEL = null;
+      try { await post({...cur, del:1, v:Date.now()}); } catch(err){ render(DATA); }
+    }
+  });
+}
+
 // ---------- status dropdowns (reading, references, quotes) saved in the Sheet like assignment edits
 function setupStatusSel(f, F){
   document.addEventListener("change", async e => {
@@ -836,11 +921,12 @@ fetch("data.json?v=" + Date.now())
     let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
       `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
-    let sheet = {res:[], src:[], asn:[], stat:[]};
+    let sheet = {res:[], src:[], asn:[], stat:[], news:[]};
     if (/^https:\/\//.test(d.resourcesCsv||"")) {
       try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
     }
     mergeAndRender(d, sheet);
+    setupNews(d);
     setupAddBox(d);
   })
   .catch(e => document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="err">⚠️ Couldn't load data.json</div>`));
