@@ -170,6 +170,8 @@
   .news{margin-bottom:10px}.news .nh{font-size:14px;color:var(--muted);font-weight:800;margin-bottom:4px}.news .nh b{color:var(--ink)}
   .news .nt{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
   .news .nadm{display:flex;gap:8px}.news.edit .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.news.edit input{flex:1 1 140px}.news.edit textarea{flex:4 1 300px}
+  .wsite a.wt{font-weight:900;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.wsite a.wt:hover{text-decoration:underline}
+  .wsite .host{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
   .editbtn.warn{background:var(--red-bg);color:#c0243a;border-color:#c0243a}
   #news-more{margin:4px 0 10px}
   .addbox #s-a{flex:3 1 260px}.addbox #s-y{flex:0 1 90px}.addbox #s-kind{flex:1 1 180px}
@@ -229,12 +231,13 @@
   <button data-tab="units" style="--c:var(--blue)">🎓 Units</button>
   <button data-tab="reading" style="--c:var(--teal)">📚 Reading</button>
   <button data-tab="references" style="--c:var(--violet)">🔖 References</button>
+  <button data-tab="writing" style="--c:var(--teal)">✍️ Writing help</button>
   <button data-tab="quotes" style="--c:var(--orange)">💬 Quotes &amp; ideas</button>
 </nav>
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
-    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button><button type="button" class="mode" data-m="asn">📌 Assignment</button></div>
+    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button><button type="button" class="mode" data-m="asn">📌 Assignment</button><button type="button" class="mode" data-m="web">✍️ Writing site</button></div>
     <form class="addbox" id="asnbox" hidden autocomplete="off">
       <div class="row"><input id="a-title" placeholder="Assignment title" required style="flex:2 1 240px"><input id="a-task" placeholder="Type, e.g. Essay, Presentation" style="flex:1 1 180px"></div>
       <div class="row" style="margin-top:8px">
@@ -250,6 +253,12 @@
       <div class="row" style="margin-top:8px"><input id="a-details" placeholder="What's required, in a line (optional)" style="flex:1 1 100%"></div>
       <div class="row" style="margin-top:8px"><input id="a-brief" type="url" placeholder="Link to the brief (optional)" style="flex:1 1 240px"><button id="a-go">Add</button><button type="button" id="a-cancel" hidden>Cancel</button></div>
       <div class="msg" id="a-msg"></div>
+    </form>
+    <form class="addbox" id="webbox" hidden autocomplete="off">
+      <div class="row"><input id="w-url" type="url" placeholder="Website link" required style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:8px"><input id="w-title" placeholder="Name of the site or page" required style="flex:2 1 240px"><input id="w-cat" list="w-cats" placeholder="Category (pick or type a new one)" required style="flex:1 1 200px"><datalist id="w-cats"></datalist></div>
+      <div class="row" style="margin-top:8px"><input id="w-note" placeholder="One line on how it helps (optional)" maxlength="200" style="flex:1 1 260px"><button id="w-go">Add</button></div>
+      <div class="msg" id="w-msg"></div>
     </form>
     <form class="addbox" id="srcbox" hidden autocomplete="off">
       <div class="row">
@@ -370,6 +379,12 @@
       <div><b>Paraphrase:</b> page number only if you mean one specific part.</div>
       <div><b>AI tools:</b> don't reference them. Check the assignment brief before using any.</div>
     </div>
+  </section>
+
+  <section id="writing" style="--c:var(--teal)">
+    <h2><span class="dot"></span>Writing help</h2>
+    <div class="tools" id="w-filters"></div>
+    <div id="w-list"></div>
   </section>
 
   <section id="quotes" style="--c:var(--orange)">
@@ -527,6 +542,16 @@ function render(d){
   $("#news-list").innerHTML = nws.length ? nws.slice(0, NEWS_SHOW).map(newsCard).join("") : `<div class="empty">No news yet. Be the first to post</div>`;
   $("#news-more").hidden = nws.length <= NEWS_SHOW;
 
+  // ---------- writing help
+  const wr = d.writing||[];
+  const wcats = [...(d.writingCats||[]), ...wr.map(w=>w.cat||"Other")].filter((c,i,a)=>a.indexOf(c)===i && wr.some(w=>(w.cat||"Other")===c));
+  if (WACT !== "All" && !wcats.includes(WACT)) WACT = "All";
+  $("#w-filters").innerHTML = ["All",...wcats].map(c=>`<button class="filter ${c===WACT?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#w-filters").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; WACT=b.dataset.c; render(DATA); };
+  const wHost = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch(e){ return ""; } };
+  const wCard = w => `<div class="card wsite" style="--c:var(--teal)"><a class="wt" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)} ↗</a>${w.note?`<div class="w">${esc(w.note)}</div>`:""}<div class="host">${esc(wHost(w.url))}</div></div>`;
+  $("#w-list").innerHTML = wr.length ? wcats.filter(c => WACT==="All" || c===WACT).map(c => `<div class="theme-h">${esc(c)}</div><div class="res-grid">${wr.filter(w=>(w.cat||"Other")===c).map(wCard).join("")}</div>`).join("") : `<div class="empty">No sites yet</div>`;
+
   // ---------- reading
   const rd = d.reading||[];
   const readCard = b => `<div class="card book" style="--c:var(--teal)">
@@ -629,13 +654,14 @@ const ukDate = s => { s=String(s||"").trim(); if(!s) return "";
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
   return ""; };
 function sheetRows(csv){
-  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[], stat:[], news:[]};
+  const rows = parseCSV(csv); if (rows.length<2) return {res:[], src:[], asn:[], stat:[], news:[], web:[]};
   const h = rows[0].map(x=>x.trim().toLowerCase());
   const col = n => h.indexOf(n);
-  const out = {res:[], src:[], asn:[], stat:[], news:[]};
+  const out = {res:[], src:[], asn:[], stat:[], news:[], web:[]};
   rows.slice(1).filter(r=>r[col("url")]).forEach(r => {
     const note = r[col("note")]||"";
     if (note.startsWith("ASN1:")) { try { out.asn.push(JSON.parse(note.slice(5))); return; } catch(e){} }
+    if (note.startsWith("WEB1:")) { try { out.web.push(JSON.parse(note.slice(5))); return; } catch(e){} }
     if (note.startsWith("NEWS1:")) { try { out.news.push(JSON.parse(note.slice(6))); return; } catch(e){} }
     if (note.startsWith("STAT1:")) { try { out.stat.push(JSON.parse(note.slice(6))); return; } catch(e){} }
     if (note.startsWith("SRC1:")) { try { out.src.push(JSON.parse(note.slice(5))); return; } catch(e){} }
@@ -651,9 +677,9 @@ const setPending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a))
 
 let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
-let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[], news:[]};
+let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[], news:[], web:[]};
 const ADD = /[?&]add\b/.test(location.search);
-let EDITING = null, NEWS_EDIT = null, NEWS_DEL = null, NEWS_SHOW = 10;
+let EDITING = null, NEWS_EDIT = null, NEWS_DEL = null, NEWS_SHOW = 10, WACT = "All";
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
 const tidy = x => String(x||"").trim().replace(/\.+$/,"");
@@ -688,9 +714,10 @@ function rebuild(){
   const known = new Set([...(BASE.resources||[]), ...SHEET.res].map(r=>r.url));
   const ids = new Set(SHEET.src.map(x=>x.id));
   const sheetV = {}; SHEET.asn.forEach(a => sheetV[a.id] = Math.max(sheetV[a.id]||0, a.v||0));
+  const webV = {}; (SHEET.web||[]).forEach(a => webV[a.id] = Math.max(webV[a.id]||0, a.v||0));
   const newsV = {}; (SHEET.news||[]).forEach(a => newsV[a.id] = Math.max(newsV[a.id]||0, a.v||0));
   const statV = {}; (SHEET.stat||[]).forEach(a => statV[a.key] = Math.max(statV[a.key]||0, a.v||0));
-  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.news ? (newsV[p.news.id]||0) < (p.news.v||0) : p.stat ? (statV[p.stat.key]||0) < (p.stat.v||0) : p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
+  const pending = getPending().filter(p => Date.now()-p.at < 2*DAY && (p.web ? (webV[p.web.id]||0) < (p.web.v||0) : p.news ? (newsV[p.news.id]||0) < (p.news.v||0) : p.stat ? (statV[p.stat.key]||0) < (p.stat.v||0) : p.asn ? (sheetV[p.asn.id]||0) < (p.asn.v||0) : p.src ? !ids.has(p.src.id) : !known.has(p.url)));   // drop once the sheet has caught up
   const asnMap = {}; [...SHEET.asn, ...pending.filter(p=>p.asn).map(p=>p.asn)].forEach(a => { if (!asnMap[a.id] || (a.v||0) >= (asnMap[a.id].v||0)) asnMap[a.id] = a; });
   setPending(pending);
   const sv = {}; [...(SHEET.stat||[]), ...pending.filter(p=>p.stat).map(p=>p.stat)].forEach(a => { if (!sv[a.key] || (a.v||0) >= (sv[a.key].v||0)) sv[a.key] = a; });
@@ -699,6 +726,10 @@ function rebuild(){
   const news = Object.values(nm).filter(a => !a.del && String(a.text||"").trim())
     .map(a => ({...a, id:String(a.id), name:String(a.name||"").slice(0,40), text:String(a.text).slice(0,500), at:+a.at||+a.id||0}))
     .sort((a,b) => b.at - a.at);
+  const wm = {}; [...(SHEET.web||[]), ...pending.filter(p=>p.web).map(p=>p.web)].forEach(a => { if (a && a.id && (!wm[a.id] || (a.v||0) >= (wm[a.id].v||0))) wm[a.id] = a; });
+  const haveUrl = new Set((BASE.writing||[]).map(w=>w.url));
+  const writing = [...(BASE.writing||[]), ...Object.values(wm).filter(a => !a.del && /^https?:\/\//i.test(String(a.url||"")) && !haveUrl.has(a.url))
+    .map(a => ({cat:String(a.cat||"").slice(0,60) || "Other", title:String(a.title||a.url).slice(0,120), url:String(a.url), note:String(a.note||"").slice(0,200)}))];
   const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
   DATA = {...BASE,
     deadlines: (() => {
@@ -707,10 +738,10 @@ function rebuild(){
       return [...base.map(x => asnMap[x.id] ? {...asnMap[x.id], _asn:true} : x),
               ...Object.values(asnMap).filter(a => !baseIds.has(a.id)).map(a => ({...a, _asn:true}))];
     })(),
-    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat && !p.news)],
+    resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat && !p.news && !p.web)],
     reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))].map(b => withStat("read", plain(b.title), b, v => ({status:v}))),
     references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))].map(r => withStat("ref", plain(r.ref), r, v => ({checked:v==="Checked"}))),
-    news,
+    news, writing,
     quotes: (BASE.quotes||[]).map(q => withStat("quote", q.text, q, v => ({checked:v==="Checked"}))) };
   render(DATA);
 }
@@ -775,8 +806,8 @@ function setupSrcBox(d, f, F){
   kind.addEventListener("change", showFields); showFields();
   $("#addmodes").onclick = e => { const b = e.target.closest(".mode"); if (!b) return;
     document.querySelectorAll(".addmodes .mode").forEach(x => x.classList.toggle("on", x===b));
-    sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m !== "link"; $("#asnbox").hidden = b.dataset.m !== "asn"; };
-  setupAsnBox(d, f, F); setupStatusSel(f, F);
+    sb.hidden = b.dataset.m !== "src"; lb.hidden = b.dataset.m !== "link"; $("#asnbox").hidden = b.dataset.m !== "asn"; $("#webbox").hidden = b.dataset.m !== "web"; };
+  setupAsnBox(d, f, F); setupStatusSel(f, F); setupWebBox(f, F);
   sb.addEventListener("submit", async e => {
     e.preventDefault();
     if (!$("#s-ref").checked && !$("#s-rd").checked) { msg.textContent = "Tick References, Reading list, or both."; return; }
@@ -898,6 +929,28 @@ function setupNews(d){
   });
 }
 
+// ---------- writing sites added from the page (saved in the Sheet like everything else)
+function setupWebBox(f, F){
+  const box = $("#webbox"), msg = $("#w-msg");
+  const fillCats = () => { $("#w-cats").innerHTML = [...new Set([...(BASE.writingCats||[]), ...(DATA.writing||[]).map(w=>w.cat)])].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join(""); };
+  fillCats();
+  box.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim(), now = Date.now();
+    const a = { id:String(now), v:now, url:v("#w-url"), title:v("#w-title"), cat:v("#w-cat").slice(0,60), note:v("#w-note") };
+    if (!a.note) delete a.note;
+    $("#w-go").disabled = true; msg.textContent = "Saving…";
+    try {
+      const body = new URLSearchParams();
+      body.append(F.url, a.url); body.append(F.title, a.title); body.append(F.type, "reading"); body.append(F.note, "WEB1:" + JSON.stringify(a)); body.append(F.due, "");
+      await fetch(f.action, {method:"POST", mode:"no-cors", body});
+      setPending([...getPending(), {web:a, at:Date.now()}]); rebuild(); fillCats();
+      box.reset(); msg.textContent = "✓ Saved. It shows in the Writing help tab now; everyone else sees it within about 5 minutes.";
+    } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
+    $("#w-go").disabled = false;
+  });
+}
+
 // ---------- status dropdowns (reading, references, quotes) saved in the Sheet like assignment edits
 function setupStatusSel(f, F){
   document.addEventListener("change", async e => {
@@ -921,7 +974,7 @@ fetch("data.json?v=" + Date.now())
     let d; try { d = JSON.parse(t); }
     catch(e){ document.querySelector("main").insertAdjacentHTML("afterbegin",
       `<div class="err">⚠️ data.json has a mistake in it: ${esc(e.message)}<br>Usually a missing comma, an extra comma before ] or }, or a missing quote mark.</div>`); return; }
-    let sheet = {res:[], src:[], asn:[], stat:[], news:[]};
+    let sheet = {res:[], src:[], asn:[], stat:[], news:[], web:[]};
     if (/^https:\/\//.test(d.resourcesCsv||"")) {
       try { sheet = sheetRows(await fetch(d.resourcesCsv + (d.resourcesCsv.includes("?")?"&":"?") + "t=" + Date.now()).then(r=>r.text())); } catch(e){}
     }

@@ -489,5 +489,123 @@
       "id": "6",
       "name": "Unit 6"
     }
+  ],
+  "writingCats": [
+    "Planning & structure",
+    "Academic style & phrasing",
+    "Critical writing",
+    "Reflective writing",
+    "Editing & proofreading",
+    "Reading & finding sources"
+  ],
+  "writing": [
+    {
+      "cat": "Planning & structure",
+      "title": "Writing essays (Royal Literary Fund)",
+      "url": "https://www.rlf.org.uk/resources/writing-essays/",
+      "note": "Step-by-step guide to the whole essay process, from preparing and planning through to finishing."
+    },
+    {
+      "cat": "Planning & structure",
+      "title": "Ask the Elephant (Royal Literary Fund)",
+      "url": "https://asktheelephant.org.uk/",
+      "note": "Short answers to common writing questions, from planning an assignment through to proofreading."
+    },
+    {
+      "cat": "Planning & structure",
+      "title": "Essay structure and planning (Sheffield)",
+      "url": "https://www.sheffield.ac.uk/academic-skills/writing/essay-planning",
+      "note": "Breaking down the question and planning an essay, with a list of instruction words."
+    },
+    {
+      "cat": "Planning & structure",
+      "title": "Essay structure (Southampton)",
+      "url": "https://library.soton.ac.uk/academic_writing/structure",
+      "note": "The building blocks of an academic essay and how to build an argument."
+    },
+    {
+      "cat": "Academic style & phrasing",
+      "title": "Academic Phrasebank (Manchester)",
+      "url": "https://www.phrasebank.manchester.ac.uk/",
+      "note": "Example phrases for referring to sources, being cautious and being critical. Adapt them rather than copying them whole."
+    },
+    {
+      "cat": "Academic style & phrasing",
+      "title": "Purdue OWL: Academic writing",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing",
+      "note": "Free guides on organisation, clarity and sentence-level style. It's American, so ignore its citation styles."
+    },
+    {
+      "cat": "Academic style & phrasing",
+      "title": "UEfAP: Using English for Academic Purposes",
+      "url": "https://www.uefap.org/",
+      "note": "Free guides to academic language and writing, useful for style and cohesion."
+    },
+    {
+      "cat": "Academic style & phrasing",
+      "title": "Academic Skills Kit (Newcastle)",
+      "url": "https://www.ncl.ac.uk/academic-skills-kit/",
+      "note": "Short guides on academic writing, grammar, paraphrasing and quoting."
+    },
+    {
+      "cat": "Critical writing",
+      "title": "Critical writing (Southampton)",
+      "url": "https://library.soton.ac.uk/critical_writing",
+      "note": "How argument works in academic writing, with common mistakes to avoid."
+    },
+    {
+      "cat": "Critical writing",
+      "title": "Critical writing (Sheffield Hallam)",
+      "url": "https://libguides.shu.ac.uk/criticalwriting",
+      "note": "Building arguments and moving from description to critical analysis."
+    },
+    {
+      "cat": "Reflective writing",
+      "title": "Reflective Practice Toolkit (Cambridge)",
+      "url": "https://libguides.cam.ac.uk/reflectivepracticetoolkit/reflectivewriting",
+      "note": "Techniques and exercises for reflective writing, and how to avoid just describing what happened."
+    },
+    {
+      "cat": "Reflective writing",
+      "title": "How to reflect in an academic context (Sheffield)",
+      "url": "https://www.sheffield.ac.uk/academic-skills/study-skills-online/reflective-practice",
+      "note": "Reflective thinking and writing, including models you can use to structure it."
+    },
+    {
+      "cat": "Reflective writing",
+      "title": "Self-Reflection Toolkit (Warwick)",
+      "url": "https://warwick.ac.uk/services/skills/warwickaward/selfreflection/",
+      "note": "Models and techniques for reflecting, and how to structure your examples."
+    },
+    {
+      "cat": "Editing & proofreading",
+      "title": "Editing and proofreading (Sheffield Hallam)",
+      "url": "https://libguides.shu.ac.uk/editing/essays",
+      "note": "Edit in three rounds: structure and flow, then style and grammar, then presentation."
+    },
+    {
+      "cat": "Editing & proofreading",
+      "title": "Revise, edit and proofread (Leeds)",
+      "url": "https://library.leeds.ac.uk/info/14011/writing/111/revise-edit-and-proofread/3",
+      "note": "Proofreading tips, with a warning not to upload your essay to online essay-checking sites."
+    },
+    {
+      "cat": "Editing & proofreading",
+      "title": "Editing and proofreading (Oxford Brookes)",
+      "url": "https://www.brookes.ac.uk/students/academic-development/online-resources/editing-and-proofreading/",
+      "note": "The difference between editing and proofreading, and cautions about using AI tools."
+    },
+    {
+      "cat": "Reading & finding sources",
+      "title": "Explainpaper",
+      "url": "https://www.explainpaper.com/",
+      "note": "Upload a paper and highlight confusing text to get a plain-language explanation. Free plan available. It's an AI tool, so check your course's rules on AI before relying on it."
+    },
+    {
+      "cat": "Reading & finding sources",
+      "title": "Internet Archive",
+      "url": "https://archive.org/",
+      "note": "Free library of books, texts and saved web pages, including borrowable books and the Wayback Machine for pages that have changed or disappeared."
+    }
   ]
 }

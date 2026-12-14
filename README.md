@@ -46,3 +46,6 @@ Things to know:
 - Anyone who can find the form address in `data.json` can post to the Sheet directly, bypassing the page. Spam is limited, not prevented.
 - Delete only hides an item on the site. The row stays in the Sheet (and in its published data) until you delete that row in the Sheet yourself.
 - Everything posted is public. Don't leave names, phone numbers or other personal details in the Sheet.
+
+## Writing help tab
+The **✍️ Writing help** tab lists websites that help with academic assignments, grouped by category, with filter buttons at the top. The starter list is in `data.json` under `writing` (each entry has `cat`, `title`, `url` and `note`), and the category order is in `writingCats`. To add a site from the page, open the site with `?add`, go to Home and press **✍️ Writing site**. Pick a category from the list or type a new one. Sites added this way are saved in the Google Sheet and show for everyone within about 5 minutes. A site whose link is already in `data.json` is shown once. There's no edit or delete button for these; to remove one, delete its row in the Sheet.
