@@ -393,6 +393,48 @@
       "checked": true,
       "ref": "Crichton, H., Valdera Gil, F. and Hadfield, C. (2021) 'Reflections on peer microteaching: raising questions about theory informed practice', *Reflective Practice*, 22(3), pp. 345-362. Available at: https://doi.org/10.1080/14623943.2021.1892621 (Accessed: 6 December 2026).",
       "note": "Peer microteaching; reflection using Brookfield's four lenses"
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "Florian, L. and Black-Hawkins, K. (2011) 'Exploring inclusive pedagogy', *British Educational Research Journal*, 37(5), pp. 813-828.",
+      "note": "Inclusive teaching widens what is on offer to the whole group, instead of setting up something different for a few. Use for: planning for the whole group. The study was in schools, so explain why it transfers to HE."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "Stentiford, L. and Koutsouris, G. (2021) 'What are inclusive pedagogies in higher education? A systematic scoping review', *Studies in Higher Education*, 46(11), pp. 2245-2261.",
+      "note": "A review finding that HE researchers do not share one understanding of inclusive pedagogies. Use for: critical evaluation, and defining what you mean by \"inclusive\"."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "*Tertiary Education and Research (Wales) Act 2022*, section 3.",
+      "note": "Medr, the commission for tertiary education, must promote equality of opportunity, including wider participation by under-represented groups. Use for: Welsh legislation."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "Medr (2026) *Condition: Equality of Opportunity*.",
+      "note": "Providers are required to identify and address organisational barriers to equal opportunity and learner success. The condition takes effect from August 2027. Use for: incoming Welsh policy, and barriers caused by the institution."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "*Equality Act 2010*, c. 15, section 20.",
+      "note": "Sets out the duty to make reasonable adjustments for disabled people, including for physical features that put them at a substantial disadvantage. Use for: access to teaching, sites and venues."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "Advance HE (2023) *Professional Standards Framework for teaching and supporting learning in higher education 2023*. Advance HE.",
+      "note": "Values V1 and V2: HE teachers are expected to respect individual and diverse learners, and to promote engagement and equity of opportunity. Use for: professional standards and reflecting on your own practice."
+    },
+    {
+      "theme": "Inclusion in HE (Wales)",
+      "checked": false,
+      "ref": "United Nations (2006) *Convention on the Rights of Persons with Disabilities*, article 24.",
+      "note": "Disabled people have a right to education, including access to tertiary education without discrimination. Use for: the rights-based argument."
     }
   ],
   "quotes": [
@@ -803,5 +845,8 @@
       "url": "https://www.zotero.org/",
       "note": "Free, open-source reference manager that saves sources from web pages and builds reference lists. Free plan includes 300 MB of cloud storage for files; the software and your references are free."
     }
-  ]
+  ],
+  "themeNotes": {
+    "Inclusion in HE (Wales)": "AI-assisted summaries to point you towards sources. Read and cite the originals."
+  }
 }

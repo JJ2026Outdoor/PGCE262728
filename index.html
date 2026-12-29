@@ -619,7 +619,7 @@ function render(d){
     const list = refs.filter(r => (active==="All"||(r.theme||"Other")===active) && (!q || (plain(r.ref)+" "+(r.note||"")+" "+(r.theme||"")).toLowerCase().includes(q)));
     if (!list.length){ $("#ref-list").innerHTML = `<div class="empty">No matches</div>`; return; }
     const groups = {}; list.forEach(r => (groups[r.theme||"Other"] ||= []).push(r));
-    $("#ref-list").innerHTML = Object.entries(groups).map(([t,rs]) => `<div class="theme-h">${esc(t)}</div><div class="grid">${
+    $("#ref-list").innerHTML = Object.entries(groups).map(([t,rs]) => `<div class="theme-h">${esc(t)}</div>${(d.themeNotes||{})[t]?`<div class="tbar">${esc(d.themeNotes[t])}</div>`:""}<div class="grid">${
       rs.map(refCard).join("")}</div>`).join("");
   };
   $("#filters").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; active=b.dataset.t; drawFilters(); drawRefs(); };
