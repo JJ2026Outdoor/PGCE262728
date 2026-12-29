@@ -40,16 +40,56 @@
       "brief": "https://drive.google.com/file/d/1UBf-R9fqX5wRmmFmT8Zzi9Iv2CDr85Az/view"
     },
     {
-      "module": "",
+      "module": "Module 3",
       "title": "Critical review of digital pedagogy",
-      "short": "Digital pedagogy review",
-      "task": "Critical review",
-      "words": "",
+      "short": "Part 1 · Digital pedagogy review",
+      "task": "Critical Review of Digital Pedagogy (Part 1)",
+      "words": "1,500 words",
       "weight": "",
       "due": "2027-02-02",
       "status": "Not started",
-      "details": "",
-      "brief": ""
+      "details": "Module 3 · Digital Skills to Support Innovative Learning & Teaching (ECPT5009). Week 19.",
+      "brief": "",
+      "unit": "3"
+    },
+    {
+      "module": "Module 3",
+      "title": "Digital interventions: share with peers",
+      "short": "Part 2 · Share with peers",
+      "task": "Development of Digital Interventions (3 tools, including one AI tool)",
+      "words": "",
+      "weight": "",
+      "due": "2027-03-16",
+      "status": "Not started",
+      "details": "Shared with peers in weeks 23 and 24 (9 and 16 March). Module 3 · ECPT5009.",
+      "brief": "",
+      "unit": "3"
+    },
+    {
+      "module": "Module 3",
+      "title": "Implementation of digital practice",
+      "short": "Part 3 · Implementation",
+      "task": "Implementation of Digital Practice",
+      "words": "",
+      "weight": "",
+      "due": "2027-04-13",
+      "status": "Not started",
+      "details": "Weeks 25 and 26 (6 and 13 April). Module 3 · ECPT5009.",
+      "brief": "",
+      "unit": "3"
+    },
+    {
+      "module": "Module 3",
+      "title": "Critical evaluation of impact",
+      "short": "Part 4 · Impact evaluation",
+      "task": "Critical Evaluation of Impact",
+      "words": "",
+      "weight": "",
+      "due": "2027-05-04",
+      "status": "Not started",
+      "details": "Hand-in deadline, week 29. Module 3 · ECPT5009.",
+      "brief": "",
+      "unit": "3"
     }
   ],
   "resources": [],
