@@ -246,13 +246,14 @@
   <button data-tab="reading" style="--c:var(--teal)">📚 Reading</button>
   <button data-tab="references" style="--c:var(--violet)">🔖 References</button>
   <button data-tab="writing" style="--c:var(--teal)">✍️ Writing help</button>
+  <button data-tab="tools" style="--c:var(--orange)">🧰 Useful tools</button>
   <button data-tab="theorists" style="--c:var(--blue)">🧠 Theorists</button>
   <button data-tab="quotes" style="--c:var(--orange)">💬 Quotes &amp; ideas</button>
 </nav>
 
 <main>
   <section id="deadlines" style="--c:var(--coral)">
-    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button><button type="button" class="mode" data-m="asn">📌 Assignment</button><button type="button" class="mode" data-m="web">✍️ Writing site</button></div>
+    <div class="addmodes" id="addmodes" hidden><button type="button" class="mode on" data-m="link">📋 Link / homework</button><button type="button" class="mode" data-m="src">📖 Book / journal / reference</button><button type="button" class="mode" data-m="asn">📌 Assignment</button><button type="button" class="mode" data-m="web">🌐 Website / tool</button></div>
     <form class="addbox" id="asnbox" hidden autocomplete="off">
       <div class="row"><input id="a-title" placeholder="Assignment title" required style="flex:2 1 240px"><input id="a-task" placeholder="Type, e.g. Essay, Presentation" style="flex:1 1 180px"></div>
       <div class="row" style="margin-top:8px">
@@ -271,7 +272,7 @@
     </form>
     <form class="addbox" id="webbox" hidden autocomplete="off">
       <div class="row"><input id="w-url" type="url" placeholder="Website link" required style="flex:1 1 100%"></div>
-      <div class="row" style="margin-top:8px"><input id="w-title" placeholder="Name of the site or page" required style="flex:2 1 240px"><input id="w-cat" list="w-cats" placeholder="Category (pick or type a new one)" required style="flex:1 1 200px"><datalist id="w-cats"></datalist></div>
+      <div class="row" style="margin-top:8px"><select id="w-page" title="Which tab"><option value="writing">Writing help tab</option><option value="tools">Useful tools tab</option></select><input id="w-title" placeholder="Name of the site or page" required style="flex:2 1 240px"><input id="w-cat" list="w-cats" placeholder="Category (pick or type a new one)" required style="flex:1 1 200px"><datalist id="w-cats"></datalist></div>
       <div class="row" style="margin-top:8px"><input id="w-note" placeholder="One line on how it helps (optional)" maxlength="200" style="flex:1 1 260px"><button id="w-go">Add</button></div>
       <div class="msg" id="w-msg"></div>
     </form>
@@ -400,6 +401,12 @@
     <h2><span class="dot"></span>Writing help</h2>
     <div class="tools" id="w-filters"></div>
     <div id="w-list"></div>
+  </section>
+
+  <section id="tools" style="--c:var(--orange)">
+    <h2><span class="dot"></span>Useful tools</h2>
+    <div class="tools" id="u-filters"></div>
+    <div id="u-list"></div>
   </section>
 
   <section id="theorists" style="--c:var(--blue)">
@@ -569,15 +576,18 @@ function render(d){
   $("#news-list").innerHTML = nws.length ? nws.slice(0, NEWS_SHOW).map(newsCard).join("") : `<div class="empty">No news yet. Be the first to post</div>`;
   $("#news-more").hidden = nws.length <= NEWS_SHOW;
 
-  // ---------- writing help
-  const wr = d.writing||[];
-  const wcats = [...(d.writingCats||[]), ...wr.map(w=>w.cat||"Other")].filter((c,i,a)=>a.indexOf(c)===i && wr.some(w=>(w.cat||"Other")===c));
-  if (WACT !== "All" && !wcats.includes(WACT)) WACT = "All";
-  $("#w-filters").innerHTML = ["All",...wcats].map(c=>`<button class="filter ${c===WACT?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
-  $("#w-filters").onclick = e => { const b=e.target.closest(".filter"); if(!b) return; WACT=b.dataset.c; render(DATA); };
+  // ---------- website lists: Writing help and Useful tools
   const wHost = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch(e){ return ""; } };
-  const wCard = w => `<div class="card wsite" style="--c:var(--teal)"><a class="wt" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)} ↗</a>${w.note?`<div class="w">${esc(w.note)}</div>`:""}<div class="host">${esc(wHost(w.url))}</div></div>`;
-  $("#w-list").innerHTML = wr.length ? wcats.filter(c => WACT==="All" || c===WACT).map(c => `<div class="theme-h">${esc(c)}</div><div class="res-grid">${wr.filter(w=>(w.cat||"Other")===c).map(wCard).join("")}</div>`).join("") : `<div class="empty">No sites yet</div>`;
+  const wCard = (w, col) => `<div class="card wsite" style="--c:${col}"><a class="wt" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)} ↗</a>${w.note?`<div class="w">${esc(w.note)}</div>`:""}<div class="host">${esc(wHost(w.url))}</div></div>`;
+  const drawSites = (key, items, catList, fid, lid, col) => {
+    const cats = [...(catList||[]), ...items.map(w=>w.cat||"Other")].filter((c,i,a)=>a.indexOf(c)===i && items.some(w=>(w.cat||"Other")===c));
+    if (SACT[key] !== "All" && !cats.includes(SACT[key])) SACT[key] = "All";
+    $(fid).innerHTML = cats.length > 1 ? ["All",...cats].map(c=>`<button class="filter ${c===SACT[key]?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("") : "";
+    $(fid).onclick = e => { const b=e.target.closest(".filter"); if(!b) return; SACT[key]=b.dataset.c; render(DATA); };
+    $(lid).innerHTML = items.length ? cats.filter(c => SACT[key]==="All" || c===SACT[key]).map(c => `<div class="theme-h">${esc(c)}</div><div class="res-grid">${items.filter(w=>(w.cat||"Other")===c).map(w=>wCard(w,col)).join("")}</div>`).join("") : `<div class="empty">No sites yet</div>`;
+  };
+  drawSites("writing", d.writing||[], d.writingCats, "#w-filters", "#w-list", "var(--teal)");
+  drawSites("tools", d.tools||[], d.toolCats, "#u-filters", "#u-list", "var(--orange)");
 
   drawTheorists(d);
 
@@ -708,7 +718,7 @@ let DATA = null;
 let LEVEL = (() => { try { return localStorage.getItem("pgce-level") || "All"; } catch(e){ return "All"; } })();
 let BASE = null, SHEET = {res:[], src:[], asn:[], stat:[], news:[], web:[]};
 const ADD = /[?&]add\b/.test(location.search);
-let EDITING = null, NEWS_EDIT = null, NEWS_DEL = null, NEWS_SHOW = 10, WACT = "All";
+let EDITING = null, NEWS_EDIT = null, NEWS_DEL = null, NEWS_SHOW = 10, SACT = {writing:"All", tools:"All"};
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : ""; };
 const tidy = x => String(x||"").trim().replace(/\.+$/,"");
@@ -756,9 +766,10 @@ function rebuild(){
     .map(a => ({...a, id:String(a.id), name:String(a.name||"").slice(0,40), text:String(a.text).slice(0,500), at:+a.at||+a.id||0}))
     .sort((a,b) => b.at - a.at);
   const wm = {}; [...(SHEET.web||[]), ...pending.filter(p=>p.web).map(p=>p.web)].forEach(a => { if (a && a.id && (!wm[a.id] || (a.v||0) >= (wm[a.id].v||0))) wm[a.id] = a; });
-  const haveUrl = new Set((BASE.writing||[]).map(w=>w.url));
-  const writing = [...(BASE.writing||[]), ...Object.values(wm).filter(a => !a.del && /^https?:\/\//i.test(String(a.url||"")) && !haveUrl.has(a.url))
-    .map(a => ({cat:String(a.cat||"").slice(0,60) || "Other", title:String(a.title||a.url).slice(0,120), url:String(a.url), note:String(a.note||"").slice(0,200)}))];
+  const siteList = key => { const base = BASE[key]||[], have = new Set(base.map(w=>w.url));
+    return [...base, ...Object.values(wm).filter(a => !a.del && (a.tab==="tools" ? "tools" : "writing") === key && /^https?:\/\//i.test(String(a.url||"")) && !have.has(a.url))
+      .map(a => ({cat:String(a.cat||"").slice(0,60) || "Other", title:String(a.title||a.url).slice(0,120), url:String(a.url), note:String(a.note||"").slice(0,200)}))]; };
+  const writing = siteList("writing"), tools = siteList("tools");
   const srcs = [...SHEET.src, ...pending.filter(p=>p.src).map(p=>p.src)];
   DATA = {...BASE,
     deadlines: (() => {
@@ -770,7 +781,7 @@ function rebuild(){
     resources: [...(BASE.resources||[]), ...SHEET.res, ...pending.filter(p=>!p.src && !p.asn && !p.stat && !p.news && !p.web)],
     reading: [...(BASE.reading||[]), ...srcs.filter(x=>x.rd).map(x=>srcReading(x, BASE))].map(b => withStat("read", plain(b.title), b, v => ({status:v}))),
     references: [...(BASE.references||[]), ...srcs.filter(x=>x.ref).map(x=>({theme:x.theme||"Other", checked:false, ref:srcRef(x), note:x.note||"", unit:x.unit}))].map(r => withStat("ref", plain(r.ref), r, v => ({checked:v==="Checked"}))),
-    news, writing,
+    news, writing, tools,
     quotes: (BASE.quotes||[]).map(q => withStat("quote", q.text, q, v => ({checked:v==="Checked"}))) };
   render(DATA);
 }
@@ -992,20 +1003,21 @@ document.addEventListener("keydown", e => { if ($("#lightbox").hidden) return; i
 // ---------- writing sites added from the page (saved in the Sheet like everything else)
 function setupWebBox(f, F){
   const box = $("#webbox"), msg = $("#w-msg");
-  const fillCats = () => { $("#w-cats").innerHTML = [...new Set([...(BASE.writingCats||[]), ...(DATA.writing||[]).map(w=>w.cat)])].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join(""); };
-  fillCats();
+  const fillCats = () => { const k = $("#w-page").value; $("#w-cats").innerHTML = [...new Set([...(BASE[k==="tools"?"toolCats":"writingCats"]||[]), ...(DATA[k]||[]).map(w=>w.cat)])].filter(Boolean).map(c=>`<option value="${esc(c)}">`).join(""); };
+  fillCats(); $("#w-page").onchange = fillCats;
   box.addEventListener("submit", async e => {
     e.preventDefault();
     const v = id => $(id).value.trim(), now = Date.now();
     const a = { id:String(now), v:now, url:v("#w-url"), title:v("#w-title"), cat:v("#w-cat").slice(0,60), note:v("#w-note") };
     if (!a.note) delete a.note;
+    const page = $("#w-page").value; if (page === "tools") a.tab = "tools";
     $("#w-go").disabled = true; msg.textContent = "Saving…";
     try {
       const body = new URLSearchParams();
       body.append(F.url, a.url); body.append(F.title, a.title); body.append(F.type, "reading"); body.append(F.note, "WEB1:" + JSON.stringify(a)); body.append(F.due, "");
       await fetch(f.action, {method:"POST", mode:"no-cors", body});
       setPending([...getPending(), {web:a, at:Date.now()}]); rebuild(); fillCats();
-      box.reset(); msg.textContent = "✓ Saved. It shows in the Writing help tab now; everyone else sees it within about 5 minutes.";
+      box.reset(); fillCats(); msg.textContent = "✓ Saved. It shows in the " + (page === "tools" ? "Useful tools" : "Writing help") + " tab now; everyone else sees it within about 5 minutes.";
     } catch(err){ msg.textContent = "⚠️ Couldn't save. Check your connection and try again."; }
     $("#w-go").disabled = false;
   });

@@ -50,6 +50,12 @@ Things to know:
 ## Writing help tab
 The **✍️ Writing help** tab lists websites that help with academic assignments, grouped by category, with filter buttons at the top. The starter list is in `data.json` under `writing` (each entry has `cat`, `title`, `url` and `note`), and the category order is in `writingCats`. To add a site from the page, open the site with `?add`, go to Home and press **✍️ Writing site**. Pick a category from the list or type a new one. Sites added this way are saved in the Google Sheet and show for everyone within about 5 minutes. A site whose link is already in `data.json` is shown once. There's no edit or delete button for these; to remove one, delete its row in the Sheet.
 
+## Useful tools tab
+
+A page of handy free websites and tools for finding sources, reading papers, referencing and everyday jobs.
+
+To add more, open the page with `?add`, press **🌐 Website / tool**, choose **Useful tools tab**, and fill in the link, name, category and a short note. (The same form can add to the Writing help tab.) Saved sites show straight away for you and for everyone else within about 5 minutes. New categories appear as filter buttons automatically. Everything added is public.
+
 ## Theorists tab
 The **🧠 Theorists** tab is a gallery of the theorist summary sheets, with a search box and Core theories / Teaching / Inclusion filter buttons. Tapping a sheet opens it large, with Prev / Next buttons (or the arrow keys) and an "Open full size" link.
 

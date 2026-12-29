@@ -597,12 +597,6 @@
     },
     {
       "cat": "Reading & finding sources",
-      "title": "Explainpaper",
-      "url": "https://www.explainpaper.com/",
-      "note": "Upload a paper and highlight confusing text to get a plain-language explanation. Free plan available. It's an AI tool, so check your course's rules on AI before relying on it."
-    },
-    {
-      "cat": "Reading & finding sources",
       "title": "Internet Archive",
       "url": "https://archive.org/",
       "note": "Free library of books, texts and saved web pages, including borrowable books and the Wayback Machine for pages that have changed or disappeared."
@@ -752,6 +746,62 @@
       "topic": "Whole organisation",
       "image": "theorists/booth-ainscow.png",
       "thumb": "theorists/thumbs/booth-ainscow.jpg"
+    }
+  ],
+  "toolCats": [
+    "Finding sources",
+    "Reading papers",
+    "Referencing",
+    "Everyday tools"
+  ],
+  "tools": [
+    {
+      "cat": "Finding sources",
+      "title": "Internet Archive Scholar",
+      "url": "https://scholar.archive.org/",
+      "note": "Free full-text search of millions of research papers kept by the Internet Archive, including open access papers that are hard to find elsewhere."
+    },
+    {
+      "cat": "Finding sources",
+      "title": "CORE",
+      "url": "https://core.ac.uk/",
+      "note": "The world's largest collection of open access research papers. Free for everyone."
+    },
+    {
+      "cat": "Finding sources",
+      "title": "DOAJ",
+      "url": "https://doaj.org/",
+      "note": "Directory of Open Access Journals. Peer-reviewed journals you can read in full for free, with filters for quality and no-fee journals."
+    },
+    {
+      "cat": "Finding sources",
+      "title": "Semantic Scholar",
+      "url": "https://www.semanticscholar.org/",
+      "note": "Free AI-powered paper search from the Allen Institute for AI. Shows short summaries and citation links, and no account is needed to search."
+    },
+    {
+      "cat": "Finding sources",
+      "title": "Unpaywall",
+      "url": "https://unpaywall.org/",
+      "note": "Free browser extension. When you hit a paywalled article it looks for a legal free copy and shows a green tab if it finds one."
+    },
+    {
+      "cat": "Reading papers",
+      "title": "Explainpaper",
+      "url": "https://www.explainpaper.com/",
+      "note": "Upload a paper and highlight confusing text to get a plain-language explanation. Free plan available. It's an AI tool, so check your course's rules on AI before relying on it."
+    },
+    {
+      "cat": "Everyday tools",
+      "title": "JellyKit",
+      "url": "https://jellykit.dev/",
+      "note": "Over 500 free online tools for images, PDFs, data and more. It says files are processed in your browser and aren't uploaded, and there's no sign-up."
+    },
+    {
+      "cat": "Referencing",
+      "title": "Zotero",
+      "url": "https://www.zotero.org/",
+      "note": "Free, open-source reference manager that saves sources from web pages and builds reference lists. Free plan includes 300 MB of cloud storage for files; the software and your references are free."
     }
   ]
 }
