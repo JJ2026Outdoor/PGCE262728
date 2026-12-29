@@ -607,5 +607,151 @@
       "url": "https://archive.org/",
       "note": "Free library of books, texts and saved web pages, including borrowable books and the Wayback Machine for pages that have changed or disappeared."
     }
+  ],
+  "theorists": [
+    {
+      "name": "Gibbs' reflective cycle",
+      "by": "Graham Gibbs, 1988",
+      "group": "Core theories",
+      "topic": "Reflection",
+      "image": "theorists/gibbs.png",
+      "thumb": "theorists/thumbs/gibbs.jpg"
+    },
+    {
+      "name": "Schön: the reflective practitioner",
+      "by": "Donald Schön, 1983",
+      "group": "Core theories",
+      "topic": "Reflection",
+      "image": "theorists/schon.png",
+      "thumb": "theorists/thumbs/schon.jpg"
+    },
+    {
+      "name": "Kolb: experiential learning",
+      "by": "David Kolb, 1984",
+      "group": "Core theories",
+      "topic": "Reflection",
+      "image": "theorists/kolb.png",
+      "thumb": "theorists/thumbs/kolb.jpg"
+    },
+    {
+      "name": "Peyton's four steps",
+      "by": "Walker and Peyton, 1998",
+      "group": "Core theories",
+      "topic": "Teaching a practical skill",
+      "image": "theorists/peyton.png",
+      "thumb": "theorists/thumbs/peyton.jpg"
+    },
+    {
+      "name": "Vygotsky: zone of proximal development",
+      "by": "Lev Vygotsky, in Mind in society, 1978",
+      "group": "Core theories",
+      "topic": "How people learn",
+      "image": "theorists/vygotsky.png",
+      "thumb": "theorists/thumbs/vygotsky.jpg"
+    },
+    {
+      "name": "Bloom's taxonomy (revised)",
+      "by": "Bloom et al., 1956; revised by Anderson and Krathwohl, 2001",
+      "group": "Core theories",
+      "topic": "Planning and assessment",
+      "image": "theorists/bloom.png",
+      "thumb": "theorists/thumbs/bloom.jpg"
+    },
+    {
+      "name": "Sweller: cognitive load theory",
+      "by": "John Sweller, 1988 onwards",
+      "group": "Core theories",
+      "topic": "How people learn",
+      "image": "theorists/sweller.png",
+      "thumb": "theorists/thumbs/sweller.jpg"
+    },
+    {
+      "name": "Rosenshine's principles of instruction",
+      "by": "Barak Rosenshine, 2012",
+      "group": "Core theories",
+      "topic": "Teaching",
+      "image": "theorists/rosenshine.png",
+      "thumb": "theorists/thumbs/rosenshine.jpg"
+    },
+    {
+      "name": "The constraints-led approach",
+      "by": "Renshaw, Chow, Davids and Hammond, 2010; built on Newell, 1986",
+      "group": "Teaching",
+      "topic": "Practical skills",
+      "image": "theorists/constraints.png",
+      "thumb": "theorists/thumbs/constraints.jpg"
+    },
+    {
+      "name": "Wiliam: formative assessment",
+      "by": "Dylan Wiliam, 2011",
+      "group": "Teaching",
+      "topic": "Assessment",
+      "image": "theorists/wiliam.png",
+      "thumb": "theorists/thumbs/wiliam.jpg"
+    },
+    {
+      "name": "Hattie: Visible Learning",
+      "by": "John Hattie, 2009; The Sequel, 2023",
+      "group": "Teaching",
+      "topic": "Research evidence",
+      "image": "theorists/hattie.png",
+      "thumb": "theorists/thumbs/hattie.jpg"
+    },
+    {
+      "name": "Mccrea: motivated teaching",
+      "by": "Peps Mccrea, 2020",
+      "group": "Teaching",
+      "topic": "Motivation",
+      "image": "theorists/mccrea.png",
+      "thumb": "theorists/thumbs/mccrea.jpg"
+    },
+    {
+      "name": "Immordino-Yang: emotion and learning",
+      "by": "Mary Helen Immordino-Yang, 2015",
+      "group": "Teaching",
+      "topic": "Emotion and learning",
+      "image": "theorists/immordino-yang.png",
+      "thumb": "theorists/thumbs/immordino-yang.jpg"
+    },
+    {
+      "name": "Florian: inclusive pedagogy",
+      "by": "Florian and Black-Hawkins, 2011",
+      "group": "Inclusion",
+      "topic": "Pedagogy",
+      "image": "theorists/florian.png",
+      "thumb": "theorists/thumbs/florian.jpg"
+    },
+    {
+      "name": "Universal Design for Learning",
+      "by": "CAST; Guidelines version 3.0, 2024",
+      "group": "Inclusion",
+      "topic": "Design framework",
+      "image": "theorists/udl.png",
+      "thumb": "theorists/thumbs/udl.jpg"
+    },
+    {
+      "name": "Milton: the double empathy problem",
+      "by": "Damian Milton, 2012",
+      "group": "Inclusion",
+      "topic": "Autism",
+      "image": "theorists/milton.png",
+      "thumb": "theorists/thumbs/milton.jpg"
+    },
+    {
+      "name": "Greene: Collaborative and Proactive Solutions",
+      "by": "Ross Greene",
+      "group": "Inclusion",
+      "topic": "Behaviour",
+      "image": "theorists/greene.png",
+      "thumb": "theorists/thumbs/greene.jpg"
+    },
+    {
+      "name": "The Index for Inclusion",
+      "by": "Tony Booth and Mel Ainscow, first published 2000",
+      "group": "Inclusion",
+      "topic": "Whole organisation",
+      "image": "theorists/booth-ainscow.png",
+      "thumb": "theorists/thumbs/booth-ainscow.jpg"
+    }
   ]
 }

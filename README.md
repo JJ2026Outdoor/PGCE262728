@@ -49,3 +49,12 @@ Things to know:
 
 ## Writing help tab
 The **✍️ Writing help** tab lists websites that help with academic assignments, grouped by category, with filter buttons at the top. The starter list is in `data.json` under `writing` (each entry has `cat`, `title`, `url` and `note`), and the category order is in `writingCats`. To add a site from the page, open the site with `?add`, go to Home and press **✍️ Writing site**. Pick a category from the list or type a new one. Sites added this way are saved in the Google Sheet and show for everyone within about 5 minutes. A site whose link is already in `data.json` is shown once. There's no edit or delete button for these; to remove one, delete its row in the Sheet.
+
+## Theorists tab
+The **🧠 Theorists** tab is a gallery of the theorist summary sheets, with a search box and Core theories / Teaching / Inclusion filter buttons. Tapping a sheet opens it large, with Prev / Next buttons (or the arrow keys) and an "Open full size" link.
+
+The sheets live in the `theorists/` folder (full-size PNG) with a small preview of each in `theorists/thumbs/` (480 px wide JPG). The list that drives the tab is `theorists` in `data.json`; each entry has `name`, `by`, `group`, `topic`, `image` and `thumb`. To add a sheet:
+1. Put the PNG in `theorists/` and a 480 px wide JPG with the same name in `theorists/thumbs/`.
+2. Add an entry to `theorists` in `data.json` (copy an existing one and change it). Entries show in the order they're listed.
+
+Use lowercase file names with hyphens and no spaces or accents (for example `schon.png`, not `Schön.png`), or the link can break.

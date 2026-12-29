@@ -172,6 +172,20 @@
   .news .nadm{display:flex;gap:8px}.news.edit .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.news.edit input{flex:1 1 140px}.news.edit textarea{flex:4 1 300px}
   .wsite a.wt{font-weight:900;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.wsite a.wt:hover{text-decoration:underline}
   .wsite .host{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+  .tbar{background:#fff3c4;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+  .t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .tcard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:14px;box-shadow:0 3px 12px rgba(31,35,64,.08);border-top:6px solid var(--c,var(--blue));overflow:hidden;display:flex;flex-direction:column}
+  .tcard:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .tcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#f4efe6;display:block}
+  .tcard .tn{font-weight:900;font-size:14px;padding:8px 10px 2px;line-height:1.25}
+  .tcard .tt{font-size:12px;font-weight:800;color:var(--muted);padding:0 10px 10px}
+  #lightbox{position:fixed;inset:0;background:rgba(20,22,40,.94);z-index:50;display:flex;flex-direction:column}
+  #lightbox[hidden]{display:none}
+  .lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;color:#fff;font-weight:800}
+  .lb-bar button,.lb-bar a{font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none}
+  .lb-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .lb-img{flex:1;overflow:auto;display:flex;justify-content:center;padding:6px 10px 20px}
+  #lb-img{width:min(100%,900px);height:auto;align-self:flex-start;background:#fff;border-radius:6px}
   .editbtn.warn{background:var(--red-bg);color:#c0243a;border-color:#c0243a}
   #news-more{margin:4px 0 10px}
   .addbox #s-a{flex:3 1 260px}.addbox #s-y{flex:0 1 90px}.addbox #s-kind{flex:1 1 180px}
@@ -232,6 +246,7 @@
   <button data-tab="reading" style="--c:var(--teal)">📚 Reading</button>
   <button data-tab="references" style="--c:var(--violet)">🔖 References</button>
   <button data-tab="writing" style="--c:var(--teal)">✍️ Writing help</button>
+  <button data-tab="theorists" style="--c:var(--blue)">🧠 Theorists</button>
   <button data-tab="quotes" style="--c:var(--orange)">💬 Quotes &amp; ideas</button>
 </nav>
 
@@ -387,6 +402,14 @@
     <div id="w-list"></div>
   </section>
 
+  <section id="theorists" style="--c:var(--blue)">
+    <h2><span class="dot"></span>Theorists</h2>
+    <div class="tbar">AI-assisted summaries to point you towards theorists. Read and cite the original source, and don't put these sheets in your assignments.</div>
+    <div class="tools"><input id="t-search" type="search" placeholder="Search a theorist, topic or year…"></div>
+    <div class="tools" id="t-filters"></div>
+    <div id="t-list"></div>
+  </section>
+
   <section id="quotes" style="--c:var(--orange)">
     <h2><span class="dot"></span>Quotes</h2>
     <a class="suggest" id="suggest" target="_blank" rel="noopener" hidden>
@@ -402,6 +425,10 @@
 
 <footer id="footer"></footer>
 
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Summary sheet viewer">
+  <div class="lb-bar"><span id="lb-title"></span><span class="lb-btns"><button id="lb-prev" aria-label="Previous sheet">‹ Prev</button><button id="lb-next" aria-label="Next sheet">Next ›</button><a id="lb-open" target="_blank" rel="noopener">Open full size ↗</a><button id="lb-close" aria-label="Close">✕ Close</button></span></div>
+  <div class="lb-img"><img id="lb-img" alt=""></div>
+</div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -551,6 +578,8 @@ function render(d){
   const wHost = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch(e){ return ""; } };
   const wCard = w => `<div class="card wsite" style="--c:var(--teal)"><a class="wt" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)} ↗</a>${w.note?`<div class="w">${esc(w.note)}</div>`:""}<div class="host">${esc(wHost(w.url))}</div></div>`;
   $("#w-list").innerHTML = wr.length ? wcats.filter(c => WACT==="All" || c===WACT).map(c => `<div class="theme-h">${esc(c)}</div><div class="res-grid">${wr.filter(w=>(w.cat||"Other")===c).map(wCard).join("")}</div>`).join("") : `<div class="empty">No sites yet</div>`;
+
+  drawTheorists(d);
 
   // ---------- reading
   const rd = d.reading||[];
@@ -928,6 +957,37 @@ function setupNews(d){
     }
   });
 }
+
+// ---------- theorists: picture gallery with a viewer
+let TACT = "All", TQ = "", TLIST = [], TIDX = -1, TDATA = null;
+const T_COL = {"Core theories":"var(--blue)", "Teaching":"var(--teal)", "Inclusion":"var(--violet)"};
+const imgOk = u => /^(https?:\/\/|theorists\/)/i.test(String(u||""));
+function drawTheorists(d){
+  if (d) TDATA = d; if (!TDATA) return;
+  const all = (TDATA.theorists||[]).filter(t => imgOk(t.image));
+  const groups = [...new Set(all.map(t => t.group||"Other"))];
+  if (TACT !== "All" && !groups.includes(TACT)) TACT = "All";
+  $("#t-filters").innerHTML = groups.length > 1 ? ["All",...groups].map(c=>`<button class="filter ${c===TACT?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("") : "";
+  const q = TQ.toLowerCase();
+  TLIST = all.filter(t => (TACT==="All" || (t.group||"Other")===TACT) && (!q || [t.name,t.by,t.topic,t.group].join(" ").toLowerCase().includes(q)));
+  $("#t-list").innerHTML = TLIST.length
+    ? `<div class="t-grid">${TLIST.map((t,i)=>`<button class="tcard" data-i="${i}" style="--c:${T_COL[t.group]||"var(--coral)"}"><img loading="lazy" src="${esc(imgOk(t.thumb)?t.thumb:t.image)}" alt="${esc(t.name)} summary sheet"><span class="tn">${esc(t.name)}</span><span class="tt">${esc(t.topic||t.group||"")}</span></button>`).join("")}</div>`
+    : `<div class="empty">${all.length ? "No theorists match that search" : "No infographics yet"}</div>`;
+}
+function openLb(i){
+  if (i < 0 || i >= TLIST.length) return; TIDX = i; const t = TLIST[i];
+  $("#lb-img").src = t.image; $("#lb-img").alt = t.name + " summary sheet";
+  $("#lb-title").textContent = t.name + (t.by ? " · " + t.by : ""); $("#lb-open").href = t.image;
+  $("#lb-prev").hidden = i === 0; $("#lb-next").hidden = i === TLIST.length - 1;
+  $("#lightbox").hidden = false; document.body.style.overflow = "hidden"; $(".lb-img").scrollTop = 0;
+}
+const closeLb = () => { $("#lightbox").hidden = true; document.body.style.overflow = ""; $("#lb-img").removeAttribute("src"); };
+$("#t-search").oninput = e => { TQ = e.target.value.trim(); drawTheorists(); };
+$("#t-filters").onclick = e => { const b = e.target.closest(".filter"); if (b) { TACT = b.dataset.c; drawTheorists(); } };
+$("#t-list").onclick = e => { const c = e.target.closest(".tcard"); if (c) openLb(+c.dataset.i); };
+$("#lb-close").onclick = closeLb; $("#lb-prev").onclick = () => openLb(TIDX - 1); $("#lb-next").onclick = () => openLb(TIDX + 1);
+$("#lightbox").onclick = e => { if (e.target.id === "lightbox" || e.target.classList.contains("lb-img")) closeLb(); };
+document.addEventListener("keydown", e => { if ($("#lightbox").hidden) return; if (e.key === "Escape") closeLb(); else if (e.key === "ArrowLeft") openLb(TIDX - 1); else if (e.key === "ArrowRight") openLb(TIDX + 1); });
 
 // ---------- writing sites added from the page (saved in the Sheet like everything else)
 function setupWebBox(f, F){
