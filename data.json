@@ -64,6 +64,45 @@
       "details": "Hand-in deadline, week 29. Module 3 · ECPT5009.",
       "brief": "",
       "unit": "3"
+    },
+    {
+      "module": "Module 6",
+      "title": "VLOG 1",
+      "short": "VLOG 1",
+      "task": "Digital VLOG 1",
+      "words": "",
+      "weight": "",
+      "due": "2027-01-05",
+      "status": "Not started",
+      "details": "Module 6 · Week 15.",
+      "brief": "",
+      "unit": "6"
+    },
+    {
+      "module": "Module 6",
+      "title": "VLOG 2",
+      "short": "VLOG 2",
+      "task": "Digital VLOG 2",
+      "words": "",
+      "weight": "",
+      "due": "2027-04-27",
+      "status": "Not started",
+      "details": "Module 6 · Week 28.",
+      "brief": "",
+      "unit": "6"
+    },
+    {
+      "module": "Module 6",
+      "title": "VLOG 3",
+      "short": "VLOG 3",
+      "task": "Digital VLOG 3",
+      "words": "",
+      "weight": "",
+      "due": "2027-05-18",
+      "status": "Not started",
+      "details": "Module 6 · Week 31.",
+      "brief": "",
+      "unit": "6"
     }
   ],
   "resources": [],
