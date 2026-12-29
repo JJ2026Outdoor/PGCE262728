@@ -958,6 +958,46 @@
       "topic": "Whole organisation",
       "image": "theorists/booth-ainscow.png",
       "thumb": "theorists/thumbs/booth-ainscow.jpg"
+    },
+    {
+      "name": "Mishra and Koehler: TPACK",
+      "by": "Punya Mishra and Matthew Koehler, 2006",
+      "group": "Digital (Unit 3)",
+      "topic": "Planning",
+      "image": "theorists/tpack.png",
+      "thumb": "theorists/thumbs/tpack.jpg"
+    },
+    {
+      "name": "The SAMR model",
+      "by": "Ruben Puentedura, 2006",
+      "group": "Digital (Unit 3)",
+      "topic": "Judging a tool",
+      "image": "theorists/samr.png",
+      "thumb": "theorists/thumbs/samr.jpg"
+    },
+    {
+      "name": "Laurillard: Conversational Framework",
+      "by": "Diana Laurillard, 2002 and 2012",
+      "group": "Digital (Unit 3)",
+      "topic": "Learning design",
+      "image": "theorists/laurillard.png",
+      "thumb": "theorists/thumbs/laurillard.jpg"
+    },
+    {
+      "name": "Harasim: online collaborative learning",
+      "by": "Linda Harasim, 2012; 2nd edn 2017",
+      "group": "Digital (Unit 3)",
+      "topic": "Learning online",
+      "image": "theorists/harasim.png",
+      "thumb": "theorists/thumbs/harasim.jpg"
+    },
+    {
+      "name": "Risko and Gilbert: cognitive offloading",
+      "by": "Evan Risko and Sam Gilbert, 2016",
+      "group": "Digital (Unit 3)",
+      "topic": "Thinking and tools",
+      "image": "theorists/offloading.png",
+      "thumb": "theorists/thumbs/offloading.jpg"
     }
   ],
   "toolCats": [
