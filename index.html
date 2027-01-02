@@ -230,8 +230,34 @@
     .hide-sm{display:none}
   }
 </style>
+<style>
+#gate{display:none}
+html.locked body>*:not(#gate){display:none!important}
+html.locked #gate{display:flex;min-height:100vh;align-items:center;justify-content:center}
+#gate form{display:flex;flex-direction:column;gap:12px;align-items:center}
+#gate input,#gate button{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:1px solid #bbb;width:200px;text-align:center}
+</style>
+<script>try{if(localStorage.getItem("pgce-pin")!=="ok")document.documentElement.className+=" locked"}catch(e){document.documentElement.className+=" locked"}</script>
 </head>
 <body>
+<div id="gate"><form>
+<label for="pin">Enter PIN</label>
+<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<button>Open</button>
+<div id="pinmsg" role="alert"></div>
+</form></div>
+<script>
+document.querySelector("#gate form").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var box=document.getElementById("pin");
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(box.value));
+  var hex=Array.from(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0")}).join("");
+  if(hex==="ac4ac03fe3b25a5289439d025f734dc88e00a29c37304f072e63678ecae57250"){
+    try{localStorage.setItem("pgce-pin","ok")}catch(x){}
+    document.documentElement.classList.remove("locked");
+  }else{box.value="";document.getElementById("pinmsg").textContent="Wrong PIN"}
+});
+</script>
 
 <header><div class="wrap">
   <div class="titlerow"><h1 id="title">PGCE PCET</h1><img class="cat" src="cat.gif" alt="" width="32" height="56"></div>
